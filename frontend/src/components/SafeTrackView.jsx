@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BarChart3, UserCheck, Dices, Search, KeyRound, ArrowRight } from 'lucide-react';
+import { UserCheck, Dices, Search } from 'lucide-react';
 import {
   STORAGE_KEYS,
   apiUrl,
@@ -15,8 +15,7 @@ export default function SafeTrackView({
   onSaveStudentCode,
   learnDone,
   gameScores,
-  initialTicketCode = '',
-  onOpenAdmin
+  initialTicketCode = ''
 }) {
   const [codeInput, setCodeInput] = useState(studentCode || '');
   const [saveMsg, setSaveMsg] = useState('');
@@ -216,36 +215,6 @@ export default function SafeTrackView({
             </div>
           )}
         </div>
-      </div>
-
-      {/* Teacher Portal Access Card */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-sky-100 via-white to-sky-100 border border-sky-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-card">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-white border border-sky-300 flex items-center justify-center p-1.5 shadow-sm shrink-0">
-            <img src="/logo_peersafe.png?v=4" alt="PEER-SAFE" className="w-full h-full object-contain" />
-          </div>
-          <div>
-            <h3 className="font-heading font-extrabold text-slate-950 text-sm flex flex-wrap items-center gap-2">
-              <span>Cổng Quản Trị Giáo Viên &amp; Tổ Tư Vấn Tâm Lý Học Đường</span>
-              <span className="text-[10px] bg-sky-200 text-slate-950 px-2 py-0.5 rounded-lg font-bold">
-                Dành cho thầy cô
-              </span>
-            </h3>
-            <p className="text-xs text-slate-700 mt-0.5">
-              Tiếp nhận &amp; xử lý hồ sơ cảnh báo SOS theo quy trình SRP-4, theo dõi tiến độ 30
-              học sinh thực nghiệm và xuất báo cáo Excel (.CSV).
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenAdmin}
-          className="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl transition shrink-0 flex items-center gap-1.5 shadow"
-        >
-          <KeyRound className="w-3.5 h-3.5" />
-          <span>Vào Bảng Quản Trị</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
       </div>
     </div>
   );
