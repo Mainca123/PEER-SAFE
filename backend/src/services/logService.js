@@ -2,6 +2,7 @@
 
 const { getStore } = require('../db');
 const { formatTimeVn } = require('../utils/validators');
+const { broadcastChange } = require('../utils/realtime');
 
 async function record(actor, action, detail) {
   const entry = {
@@ -11,6 +12,7 @@ async function record(actor, action, detail) {
     detail: String(detail || '').slice(0, 300)
   };
   await getStore().addLog(entry);
+  broadcastChange('logs');
   return entry;
 }
 

@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Download,
   LogOut,
-  RefreshCw,
   Trash2,
   ShieldAlert,
   ShieldCheck,
@@ -100,17 +99,16 @@ export default function AdminPage({ onNavigate }) {
   const [noteDrafts, setNoteDrafts] = useState({});
   const [progressMap, setProgressMap] = useState({});
   const [logs, setLogs] = useState([]);
-  const [refreshing, setRefreshing] = useState(false);
+  const syncTimerRef = useRef(null);
 
-  const authFetch = (path, opts = {}) => {
+  const authFetch = useCallback((path, opts = {}) => {
     const token = sessionStorage.getItem(STORAGE_KEYS.ADMIN_TOKEN);
     const headers = { ...(opts.headers || {}) };
     if (token) headers.Authorization = 'Bearer ' + token;
     return fetch(apiUrl(path), { ...opts, headers });
-  };
+  }, []);
 
-  const loadData = async () => {
-    setRefreshing(true);
+  const loadData = useCallback(async () => {
     try {
       const [rRes, pRes, lRes] = await Promise.all([
         authFetch('/api/reports'),
@@ -126,22 +124,54 @@ export default function AdminPage({ onNavigate }) {
       if (rRes.ok) {
         const repData = (await rRes.json()) || {};
         setReports(repData);
-        const drafts = {};
-        Object.keys(repData).forEach((k) => {
-          drafts[k] = repData[k].note || '';
+        setNoteDrafts((prev) => {
+          const next = {};
+          Object.keys(repData).forEach((k) => {
+            next[k] = prev[k] !== undefined ? prev[k] : repData[k].note || '';
+          });
+          return next;
         });
-        setNoteDrafts(drafts);
       }
       if (pRes.ok) setProgressMap((await pRes.json()) || {});
       if (lRes.ok) setLogs((await lRes.json()) || []);
-    } catch {} finally {
-      setRefreshing(false);
-    }
-  };
+    } catch {}
+  }, [authFetch]);
 
+  // Real-time automatic sync via SSE (/api/events) + visibility & lightweight fallback
   useEffect(() => {
-    if (isAuth) loadData();
-  }, [isAuth]);
+    if (!isAuth) return undefined;
+    loadData();
+
+    const scheduleSync = () => {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = setTimeout(() => {
+        loadData();
+      }, 200);
+    };
+
+    const token = sessionStorage.getItem(STORAGE_KEYS.ADMIN_TOKEN);
+    let es = null;
+    if (token && typeof EventSource !== 'undefined') {
+      es = new EventSource(apiUrl('/api/events?token=' + encodeURIComponent(token)));
+      es.addEventListener('change', scheduleSync);
+    }
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') loadData();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    const fallbackTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') loadData();
+    }, 15000);
+
+    return () => {
+      if (es) es.close();
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      document.removeEventListener('visibilitychange', onVisibility);
+      clearInterval(fallbackTimer);
+    };
+  }, [isAuth, loadData]);
 
   useEffect(() => {
     scrollToTopInstant();
@@ -266,14 +296,15 @@ export default function AdminPage({ onNavigate }) {
     );
   };
 
-  const exportHeaderCsv = () => {
-    const sosKeys = Object.keys(reports);
-    if (activeTab === 5 || sosKeys.length === 0) {
-      return exportProgressCsv();
+  const exportSosCsv = () => {
+    const keys = Object.keys(reports);
+    if (keys.length === 0) {
+      alert('Chưa có hồ sơ SOS nào để xuất CSV!');
+      return;
     }
     let csv =
       '\uFEFFMã Ticket,Loại nguy cơ,Nội dung phản ánh,Ngày gửi,Tiến trình SRP-4,Trạng thái,Ghi chú Tổ tư vấn\n';
-    sosKeys.forEach((k) => {
+    keys.forEach((k) => {
       const r = reports[k];
       const cleanDate = String(r.date || '').replace(/[^0-9/:.,\-\s]/g, '');
       csv +=
@@ -499,16 +530,7 @@ export default function AdminPage({ onNavigate }) {
         </div>
 
         {/* Bottom Quick Actions */}
-        <div className="space-y-2 pt-3 border-t border-sky-200">
-          <button
-            type="button"
-            onClick={exportHeaderCsv}
-            className="w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-extrabold text-xs shadow-md shadow-sky-600/25 flex items-center justify-center gap-2 transition active:scale-[0.98]"
-          >
-            <Download className="w-4 h-4" />
-            <span>Xuất Excel (.CSV)</span>
-          </button>
-
+        <div className="pt-3 border-t border-sky-200">
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
@@ -552,49 +574,20 @@ export default function AdminPage({ onNavigate }) {
               </p>
             </div>
 
-            {/* Right: Mode-specific Actions */}
+            {/* Right: Mode-specific Status & Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {isDesktop ? (
-                <div className="flex items-center gap-2">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                    <span className="font-mono font-bold text-emerald-950">AES-256-GCM</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={loadData}
-                    disabled={refreshing}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-xs font-bold transition"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 text-sky-700 ${refreshing ? 'animate-spin' : ''}`} />
-                    <span>{refreshing ? 'Đang tải...' : 'Làm mới'}</span>
-                  </button>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="font-mono font-bold text-emerald-950">AES-256-GCM</span>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={loadData}
-                    disabled={refreshing}
-                    className="p-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 transition"
-                    title="Làm mới"
-                    aria-label="Làm mới"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={exportHeaderCsv}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition"
-                    title="Xuất Excel (.CSV)"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>CSV</span>
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => onNavigate('/')}
-                    className="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
                     title="Về trang học sinh"
                   >
                     <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
@@ -694,6 +687,14 @@ export default function AdminPage({ onNavigate }) {
                     <option value="STEP3">Bước 3: Đang ổn định cảm xúc</option>
                     <option value="STEP4">Bước 4: Đã báo cáo chuyển cấp</option>
                   </select>
+                  <button
+                    type="button"
+                    onClick={exportSosCsv}
+                    className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Xuất CSV SOS</span>
+                  </button>
                 </div>
               </div>
 
@@ -967,7 +968,7 @@ export default function AdminPage({ onNavigate }) {
                       className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Xuất CSV</span>
+                      <span>Xuất CSV Tiến độ</span>
                     </button>
                   </div>
                 </div>

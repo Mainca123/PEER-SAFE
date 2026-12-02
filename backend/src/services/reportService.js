@@ -9,6 +9,7 @@ const {
   formatDateVn
 } = require('../utils/validators');
 const logService = require('./logService');
+const { broadcastChange } = require('../utils/realtime');
 
 function encryptForStorage(report) {
   return {
@@ -88,6 +89,7 @@ async function createReport(payload) {
 
   await store.saveReport(encryptForStorage(report));
   await logService.record('AN-DANH', 'SOS_TICKET', `Tiếp nhận vé SOS ${code} (${category}) [AES-256-GCM]`);
+  broadcastChange('reports');
 
   return {
     code: report.code,
@@ -153,6 +155,7 @@ async function updateReportStatus({ code: rawCode, step, note }, adminUser) {
     'SRP4_UPDATED',
     `Cập nhật vé ${code} → ${current.status}`
   );
+  broadcastChange('reports');
   return current;
 }
 
@@ -169,6 +172,7 @@ async function deleteReport(rawCode, adminUser) {
     'SOS_DELETED',
     `Đã xóa hồ sơ ${code}`
   );
+  broadcastChange('reports');
   return code;
 }
 

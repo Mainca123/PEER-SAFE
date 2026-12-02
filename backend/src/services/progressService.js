@@ -2,6 +2,7 @@
 
 const { getStore } = require('../db');
 const { sanitizeStudentCode, formatTimeVn } = require('../utils/validators');
+const { broadcastChange } = require('../utils/realtime');
 
 async function saveProgress(payload) {
   const studentCode = sanitizeStudentCode(payload.studentCode);
@@ -26,6 +27,7 @@ async function saveProgress(payload) {
   };
 
   await getStore().saveProgress(record);
+  broadcastChange('progress');
   return record;
 }
 

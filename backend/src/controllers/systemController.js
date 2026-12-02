@@ -3,6 +3,8 @@
 const os = require('os');
 const env = require('../config/env');
 const { getStore } = require('../db');
+const { verifyToken } = require('../utils/crypto');
+const { addClient } = require('../utils/realtime');
 
 function getLanIp() {
   const nets = os.networkInterfaces();
@@ -43,4 +45,15 @@ function lanInfo(req, res) {
   });
 }
 
-module.exports = { health, lanInfo };
+function events(req, res) {
+  const auth = req.headers.authorization || '';
+  const bearerToken = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const queryToken = typeof req.query.token === 'string' ? req.query.token.trim() : '';
+  const token = bearerToken || queryToken;
+  if (!token || !verifyToken(token)) {
+    return res.status(401).json({ error: 'Yêu cầu đăng nhập Cổng Quản Trị Giáo Viên.' });
+  }
+  return addClient(res);
+}
+
+module.exports = { health, lanInfo, events };
