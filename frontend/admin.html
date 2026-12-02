@@ -122,7 +122,13 @@
 
         <div>
           <label class="block font-bold text-slate-900 mb-1">Mật khẩu:</label>
-          <input type="password" id="loginPass" required placeholder="Nhập mật khẩu" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-300 text-slate-950 placeholder-slate-500 focus:outline-none focus:border-sky-600 focus:bg-white text-xs">
+          <div class="relative">
+            <input type="password" id="loginPass" required placeholder="Nhập mật khẩu" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-sky-50 border border-sky-300 text-slate-950 placeholder-slate-500 focus:outline-none focus:border-sky-600 focus:bg-white text-xs">
+            <button type="button" id="toggleLoginPassBtn" onclick="toggleAdminPassVisibility()" aria-label="Hiển thị mật khẩu" title="Hiển thị mật khẩu" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-600 hover:text-sky-800 hover:bg-sky-100 transition">
+              <svg id="iconPassShow" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="iconPassHide" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+            </button>
+          </div>
         </div>
 
         <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-100 border border-rose-400 text-rose-900 text-center font-semibold">
@@ -385,6 +391,23 @@
   <script>
     const STORAGE_KEY_AUTH = 'peersafe_admin_auth';
     const STORAGE_KEY_REPORTS = 'peersafe_reports';
+
+    function toggleAdminPassVisibility() {
+      const inp = document.getElementById('loginPass');
+      const btn = document.getElementById('toggleLoginPassBtn');
+      const iconShow = document.getElementById('iconPassShow');
+      const iconHide = document.getElementById('iconPassHide');
+      if (!inp) return;
+      const showing = inp.type === 'password';
+      inp.type = showing ? 'text' : 'password';
+      if (iconShow) iconShow.classList.toggle('hidden', showing);
+      if (iconHide) iconHide.classList.toggle('hidden', !showing);
+      if (btn) {
+        const label = showing ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      }
+    }
 
     // 1. Kiểm tra trạng thái đăng nhập
     function checkAuth() {
