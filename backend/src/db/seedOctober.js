@@ -1,8 +1,9 @@
 'use strict';
 
 /**
- * Seed 40 học sinh hoàn thành 6/6 bài học Safe Learn & thử thách Safe Game
- * phân bổ tự nhiên trong 2 tuần tháng 11/2026 (03/11/2026 – 16/11/2026).
+ * Seed 30 học sinh lớp 10A tham gia thực nghiệm mô hình PEER-SAFE
+ * (hoàn thành 6/6 bài học Safe Learn & thử thách số Digital Challenge)
+ * trong khoảng thời gian 14h00 – 16h00 ngày 13/10/2026.
  */
 
 const { initDatabase } = require('./index');
@@ -27,41 +28,32 @@ function formatSqlTimestamp(year, month, day, hour, min, sec) {
 }
 
 function generateStudents() {
-  const rand = createRng(20261140);
+  const rand = createRng(20261013);
 
-  // Thống nhất 1 bộ mã học sinh ẩn danh duy nhất toàn hệ thống: HS-0001 -> HS-0040
+  // 30 học sinh tham gia thực nghiệm mô hình: HS-0001 -> HS-0030
   const codes = [];
-  for (let i = 1; i <= 40; i++) {
+  for (let i = 1; i <= 30; i++) {
     codes.push(`HS-${String(i).padStart(4, '0')}`);
   }
 
-  // Phân bổ 40 HS trong 14 ngày (03/11/2026 -> 16/11/2026), mỗi ngày 2–4 HS
-  const dailyCounts = [2, 3, 3, 4, 3, 2, 2, 3, 4, 3, 3, 3, 3, 2]; // Tổng = 40
-  const days = [];
-  dailyCounts.forEach((cnt, idx) => {
-    const dayOfMonth = 3 + idx; // 03/11 .. 16/11
-    for (let k = 0; k < cnt; k++) days.push(dayOfMonth);
-  });
-
-  // Trộn thứ tự học sinh nhẹ để không phải TN01 luôn sớm nhất và TN30 muộn nhất
+  // Trộn thứ tự hoàn thành để tự nhiên (không phải HS-0001 luôn sớm nhất)
   const shuffledCodes = [...codes];
   for (let i = shuffledCodes.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [shuffledCodes[i], shuffledCodes[j]] = [shuffledCodes[j], shuffledCodes[i]];
   }
 
-  // Khung giờ thực tế học sinh học bài (giờ ra chơi / chiều tự học / tối KTX)
-  const timeSlots = [
-    [9, 10],
-    [14, 16],
-    [19, 21]
-  ];
+  // Phân bổ thời điểm hoàn thành tự nhiên trong khung giờ thực nghiệm 14:00 – 16:00 ngày 13/10/2026
+  // (từ 14:14:00 đến 15:56:59, chia đều các khoảng 3–4 phút kèm độ lệch ngẫu nhiên)
+  const startMinuteOffset = 14; // 14:14
+  const spanMinutes = 102; // đến ~15:56 (tổng 102 phút, nằm gọn trong 14:00–16:00)
 
   const records = shuffledCodes.map((studentCode, idx) => {
-    const day = days[idx];
-    const slot = timeSlots[Math.floor(rand() * timeSlots.length)];
-    const hour = slot[0] + Math.floor(rand() * (slot[1] - slot[0] + 1));
-    const min = Math.floor(rand() * 60);
+    const baseOffset = startMinuteOffset + (idx / 30) * spanMinutes;
+    const jitter = (rand() - 0.5) * 3.2;
+    const clampedMin = Math.max(12, Math.min(117, Math.floor(baseOffset + jitter)));
+    const hour = 14 + Math.floor(clampedMin / 60);
+    const min = clampedMin % 60;
     const sec = Math.floor(rand() * 60);
 
     // Điểm Game khớp công thức thực tế trên trang Học sinh:
@@ -82,17 +74,16 @@ function generateStudents() {
       badges,
       escape,
       flags,
-      day,
       hour,
       min,
       sec,
-      updatedAtStr: formatVnDateTime(2026, 11, day, hour, min, sec),
-      sqlTs: formatSqlTimestamp(2026, 11, day, hour, min, sec),
-      sortKey: day * 86400 + hour * 3600 + min * 60 + sec
+      updatedAtStr: formatVnDateTime(2026, 10, 13, hour, min, sec),
+      sqlTs: formatSqlTimestamp(2026, 10, 13, hour, min, sec),
+      sortKey: hour * 3600 + min * 60 + sec
     };
   });
 
-  // Sắp xếp theo thời gian tăng dần để log ghi theo đúng dòng thời gian tháng 11
+  // Sắp xếp theo thời gian tăng dần để log ghi theo đúng dòng thời gian 14h–16h ngày 13/10/2026
   records.sort((a, b) => a.sortKey - b.sortKey);
   return records;
 }
@@ -102,7 +93,7 @@ async function run() {
   const records = generateStudents();
 
   if (store.pool) {
-    // Dọn dữ liệu tiến độ & nhật ký cũ để thống nhất 1 chuẩn mã HS-XXXX duy nhất
+    // Xóa sạch dữ liệu tiến độ & nhật ký cũ (bỏ 40 HS tháng 11) để giữ đúng 30 HS thực nghiệm ngày 13/10/2026
     await store.pool.query('TRUNCATE TABLE student_progress');
     await store.pool.query('TRUNCATE TABLE system_logs');
 
@@ -127,11 +118,6 @@ async function run() {
         ]
       );
     }
-
-    // Xóa log seed cũ (nếu chạy lại) và ghi nhật ký học tập tháng 11 theo thứ tự thời gian
-    await store.pool.query(
-      "DELETE FROM system_logs WHERE action IN ('SAFE_LEARN_DONE', 'ESCAPE_ROOM_DONE') AND time_str LIKE '%/11/2026'"
-    );
 
     for (const r of records) {
       await store.pool.query(
@@ -162,18 +148,19 @@ async function run() {
 
     const [[progCnt]] = await store.pool.query('SELECT COUNT(*) AS cnt FROM student_progress');
     const [[logCnt]] = await store.pool.query('SELECT COUNT(*) AS cnt FROM system_logs');
-    const [byDay] = await store.pool.query(`
-      SELECT DATE_FORMAT(updated_at, '%d/%m/%Y') AS ngay, COUNT(*) AS so_hs
+    const [[rangeRow]] = await store.pool.query(`
+      SELECT
+        MIN(updated_at) AS min_ts,
+        MAX(updated_at) AS max_ts
       FROM student_progress
-      GROUP BY ngay
-      ORDER BY MIN(updated_at) ASC
     `);
 
     console.log(`\n✓ Đã nạp thành công ${progCnt.cnt} học sinh vào bảng student_progress & ${logCnt.cnt} nhật ký vào system_logs!`);
-    console.log('\nPhân bổ hoàn thành bài học trong 2 tuần tháng 11/2026:');
-    byDay.forEach((row) => console.log(`  - ${row.ngay}: ${row.so_hs} học sinh`));
+    console.log(`✓ Khung thời gian thực nghiệm: ${rangeRow.min_ts} → ${rangeRow.max_ts}`);
   } else {
-    // Fallback FileStore
+    // Fallback FileStore: xóa sạch progress & logs cũ trước khi nạp 30 HS mới
+    store.state.progress = {};
+    store.state.logs = [];
     for (const r of records) {
       await store.saveProgress({
         studentCode: r.studentCode,
@@ -189,7 +176,7 @@ async function run() {
         detail: `Hoàn thành 6/6 Chuyên đề Học an toàn • Điểm Game: ${r.gameScore} (${r.badges} huy hiệu)`
       });
     }
-    console.log(`✓ Đã nạp ${records.length} học sinh vào FileStore.`);
+    console.log(`✓ Đã nạp ${records.length} học sinh (13/10/2026 14h–16h) vào FileStore.`);
   }
 
   await store.close();
