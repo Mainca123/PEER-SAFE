@@ -113,7 +113,7 @@ export default function StudentApp({ onNavigate }) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* MOBILE TOP BAR (< lg ONLY — hidden on laptop because right sidebar handles brand & actions) */}
+      {/* MOBILE TOP BAR (< lg ONLY — hidden on laptop because left sidebar handles brand & actions) */}
       <header className="lg:hidden sticky top-0 z-40 bg-[#dbeafe]/95 backdrop-blur-xl border-b border-sky-300 shadow-sm">
         <div className="h-14 px-3 flex items-center justify-between gap-2">
           <button
@@ -161,8 +161,8 @@ export default function StudentApp({ onNavigate }) {
         </div>
       </header>
 
-      {/* MAIN CONTENT AREA — shifts smoothly to leave room for Right Sidebar on Laptop (lg:pr-[268px]) and Bottom Bar on Mobile (pb-24) */}
-      <main className="flex-1 lg:pr-[268px] pb-24 lg:pb-10">
+      {/* MAIN CONTENT AREA — shifts smoothly to leave room for Left Sidebar on Laptop (lg:pl-[268px]) and Bottom Bar on Mobile (pb-24) */}
+      <main className="flex-1 lg:pl-[268px] pb-24 lg:pb-10">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7">
           {activeTab === 'home' && (
             <HomeView
@@ -217,11 +217,11 @@ export default function StudentApp({ onNavigate }) {
       </main>
 
       {/* ===================================================================== */}
-      {/* DESKTOP / LAPTOP RIGHT SIDEBAR TABBAR (fixed right, lg+)              */}
+      {/* DESKTOP / LAPTOP LEFT SIDEBAR TABBAR (fixed left, lg+)                */}
       {/* ===================================================================== */}
       <aside
         aria-label="Thanh điều hướng chính"
-        className="hidden lg:flex fixed top-0 right-0 bottom-0 w-[268px] z-40 bg-white/90 backdrop-blur-xl border-l border-sky-300 shadow-[0_0_32px_rgba(2,132,199,0.1)] flex-col justify-between p-4"
+        className="hidden lg:flex fixed top-0 left-0 bottom-0 w-[268px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-300 shadow-[0_0_32px_rgba(2,132,199,0.1)] flex-col justify-between p-4"
       >
         {/* Top Brand Identity */}
         <div className="space-y-4">
