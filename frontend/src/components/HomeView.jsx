@@ -115,42 +115,6 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
               </div>
             </div>
 
-            {/* Fast Actions */}
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => onSelectTab('learn')}
-                className="px-4 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-sky-600/20 flex items-center gap-2 transition active:scale-[0.98]"
-              >
-                <BookOpen className="w-4 h-4" />
-                <span>01. Học an toàn</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('game')}
-                className="px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-600/20 flex items-center gap-2 transition active:scale-[0.98]"
-              >
-                <Gamepad2 className="w-4 h-4" />
-                <span>02. Thử thách mê cung</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('ai')}
-                className="px-4 py-3 rounded-xl bg-white hover:bg-sky-50 text-slate-950 border border-sky-300 font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition active:scale-[0.98]"
-              >
-                <Bot className="w-4 h-4 text-purple-700" />
-                <span>03. Trợ lý AI</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('sos')}
-                className="px-4 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-600/25 flex items-center gap-2 transition active:scale-[0.98]"
-              >
-                <ShieldAlert className="w-4 h-4" />
-                <span>04. Gửi SOS ẩn danh</span>
-              </button>
-            </div>
-
             {/* 3 Metric Badges (NO 325 HS card) */}
             <div className="grid grid-cols-3 gap-2.5 pt-1 text-center">
               <div className="bg-white/95 p-3 rounded-2xl border border-sky-200 shadow-sm">
