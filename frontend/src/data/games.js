@@ -398,7 +398,7 @@ export const SAFE_ACTION_BRANCHES = [
   {
     key: 'A',
     color: 'rose',
-    title: 'Nhánh A: Đồng ý đi ngay',
+    title: 'Đồng ý đi ngay',
     desc: 'Vì muốn có điện thoại xịn và tin tưởng bạn bè qua game.',
     score: 0,
     resultTone: 'rose',
@@ -409,7 +409,7 @@ export const SAFE_ACTION_BRANCHES = [
   {
     key: 'B',
     color: 'amber',
-    title: 'Nhánh B: Rủ bạn cùng đi',
+    title: 'Rủ bạn cùng đi',
     desc: 'Rủ thêm bạn thân đi cùng cho đỡ sợ nhưng vẫn giấu người lớn.',
     score: 20,
     resultTone: 'amber',
@@ -420,7 +420,7 @@ export const SAFE_ACTION_BRANCHES = [
   {
     key: 'C',
     color: 'sky',
-    title: 'Nhánh C: Từ chối nhưng im lặng',
+    title: 'Từ chối nhưng im lặng',
     desc: 'Từ chối không đi, chặn nick nhưng không báo cho ai biết.',
     score: 60,
     resultTone: 'sky',
@@ -431,7 +431,7 @@ export const SAFE_ACTION_BRANCHES = [
   {
     key: 'D',
     color: 'emerald',
-    title: 'Nhánh D: 3 Không & Báo cáo an toàn',
+    title: '3 Không & Báo cáo an toàn',
     desc: 'Không gặp, lưu tin nhắn làm chứng cứ và gửi SOS ẩn danh cho Tổ tư vấn.',
     score: 100,
     resultTone: 'emerald',

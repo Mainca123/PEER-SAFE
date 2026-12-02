@@ -1300,14 +1300,22 @@ export default function GamesView({ onUpdateGameScore }) {
           <div className={`${isMobile ? '' : 'col-span-7'} grid sm:grid-cols-2 gap-3`}>
             {SAFE_ACTION_BRANCHES.map((b) => {
               const active = selectedAction?.key === b.key;
-              const badgeCls =
-                b.color === 'rose'
-                  ? 'bg-rose-50 text-rose-800 border-rose-200'
-                  : b.color === 'amber'
-                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : b.color === 'sky'
-                      ? 'bg-sky-50 text-sky-800 border-sky-200'
-                      : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+              const activeCardCls =
+                b.resultTone === 'emerald'
+                  ? 'bg-emerald-50/70 border-emerald-500 ring-2 ring-emerald-200 shadow-soft'
+                  : b.resultTone === 'sky'
+                    ? 'bg-sky-50/70 border-sky-500 ring-2 ring-sky-200 shadow-soft'
+                    : b.resultTone === 'amber'
+                      ? 'bg-amber-50/70 border-amber-500 ring-2 ring-amber-200 shadow-soft'
+                      : 'bg-rose-50/70 border-rose-500 ring-2 ring-rose-200 shadow-soft';
+              const activeBadgeCls =
+                b.resultTone === 'emerald'
+                  ? 'bg-emerald-600 text-white border-emerald-700'
+                  : b.resultTone === 'sky'
+                    ? 'bg-sky-600 text-white border-sky-700'
+                    : b.resultTone === 'amber'
+                      ? 'bg-amber-500 text-slate-950 border-amber-600'
+                      : 'bg-rose-600 text-white border-rose-700';
               return (
                 <button
                   key={b.key}
@@ -1315,28 +1323,29 @@ export default function GamesView({ onUpdateGameScore }) {
                   onClick={() => handleSafeAction(b)}
                   className={`p-4 sm:p-5 rounded-3xl border text-left space-y-2.5 transition-all flex flex-col justify-between ${
                     active
-                      ? 'bg-white border-indigo-600 ring-2 ring-indigo-300 shadow-soft'
+                      ? activeCardCls
                       : 'bg-white/95 hover:bg-white border-sky-200 hover:border-indigo-400 shadow-card'
                   }`}
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-3">
                       <span
-                        className={`w-8 h-8 rounded-xl border font-heading font-black text-xs flex items-center justify-center ${badgeCls}`}
+                        className={`w-8 h-8 rounded-xl border font-heading font-black text-xs flex items-center justify-center shrink-0 transition ${
+                          active
+                            ? activeBadgeCls
+                            : 'bg-sky-50 text-sky-900 border-sky-200'
+                        }`}
                       >
                         {b.key}
                       </span>
+                      <div className="font-heading text-sm sm:text-base font-extrabold text-slate-950 leading-snug flex-1 min-w-0">
+                        {b.title}
+                      </div>
                       {active && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700">
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Đang chọn</span>
-                        </span>
+                        <CheckCircle2 className="w-4 h-4 text-slate-800 shrink-0" />
                       )}
                     </div>
-                    <div className="font-heading text-sm sm:text-base font-extrabold text-slate-950 leading-snug">
-                      {b.title}
-                    </div>
-                    <p className="text-xs text-slate-700 leading-relaxed">{b.desc}</p>
+                    <p className="text-xs text-slate-700 leading-relaxed pl-11">{b.desc}</p>
                   </div>
                 </button>
               );
