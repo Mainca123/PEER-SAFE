@@ -158,7 +158,6 @@ export default function StudentApp({ onNavigate }) {
   ];
 
   const currentMeta = TAB_META[activeTab] || TAB_META.home;
-  const CurrentIcon = currentMeta.icon;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -265,54 +264,41 @@ export default function StudentApp({ onNavigate }) {
       {/* MAIN CONTENT SHELL (Left offset 236px on Desktop, Bottom bar Mobile)  */}
       {/* ===================================================================== */}
       <main className="flex-1 lg:pl-[236px] pb-24 lg:pb-8 flex flex-col min-w-0">
-        {/* UNIFIED STICKY TOP BAR (Shared across Desktop & Mobile) */}
+        {/* UNIFIED STICKY TOP BAR (Fluid edge-to-edge on wide screens, no leading header icon) */}
         <header className="sticky top-0 z-30 h-14 sm:h-[60px] bg-white/85 backdrop-blur-xl border-b border-sky-200/90 shadow-[0_2px_12px_rgba(2,132,199,0.05)]">
-          <div className="max-w-6xl mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-            {/* Left: Dynamic Page Title (or Brand on Mobile Home) */}
+          <div className="w-full h-full px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-3">
+            {/* Left: Clean Page Title (Mobile Home keeps brand logo; all other views pure crisp text) */}
             <div className="flex items-center gap-2.5 min-w-0">
               {activeTab === 'home' ? (
                 <>
-                  {/* Mobile Home shows Brand Logo; Laptop shows Home icon */}
-                  <div className="lg:hidden w-9 h-9 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
+                  <div className="lg:hidden w-8 h-8 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
                     <img
                       src="/logo_peersafe.png?v=4"
                       alt="Logo PEER-SAFE"
                       className="w-full h-full object-contain"
                     />
                   </div>
-                  <div
-                    className={`hidden lg:flex w-9 h-9 rounded-xl border items-center justify-center shrink-0 ${currentMeta.tone}`}
-                  >
-                    <CurrentIcon className="w-4 h-4" />
-                  </div>
                   <div className="min-w-0">
                     <div className="lg:hidden font-heading font-black text-base text-slate-950 leading-tight truncate">
                       PEER-SAFE
                     </div>
-                    <div className="hidden lg:block font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-tight truncate">
-                      {currentMeta.title}
-                    </div>
-                    <div className="text-[10.5px] sm:text-[11px] text-slate-600 font-medium truncate">
-                      {currentMeta.subtitle}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div
-                    className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${currentMeta.tone}`}
-                  >
-                    <CurrentIcon className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <h1 className="font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-tight truncate">
+                    <h1 className="hidden lg:block font-heading font-extrabold text-base text-slate-950 leading-tight truncate">
                       {currentMeta.title}
                     </h1>
-                    <p className="hidden sm:block text-[11px] text-slate-600 font-medium truncate">
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-600 font-medium truncate">
                       {currentMeta.subtitle}
                     </p>
                   </div>
                 </>
+              ) : (
+                <div className="min-w-0">
+                  <h1 className="font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-tight truncate">
+                    {currentMeta.title}
+                  </h1>
+                  <p className="hidden sm:block text-[11px] text-slate-600 font-medium truncate">
+                    {currentMeta.subtitle}
+                  </p>
+                </div>
               )}
             </div>
 
@@ -378,8 +364,8 @@ export default function StudentApp({ onNavigate }) {
           </div>
         </header>
 
-        {/* Active View Container */}
-        <div className="max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6">
+        {/* Active View Container (Fluid across wide/ultrawide screens, aligned with header) */}
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-6">
           {activeTab === 'home' && (
             <HomeView
               learnDone={learnDone}

@@ -292,7 +292,6 @@ export default function AdminPage({ onNavigate }) {
   ];
 
   const currentMeta = ADMIN_TAB_META[activeTab] || ADMIN_TAB_META[1];
-  const CurrentIcon = currentMeta.icon;
 
   /* ===================================================================== */
   /* UNAUTHENTICATED VIEW                                                  */
@@ -515,24 +514,17 @@ export default function AdminPage({ onNavigate }) {
       {/* MAIN CONTENT SHELL                                                    */}
       {/* ===================================================================== */}
       <main className="flex-1 lg:pl-[236px] pb-24 lg:pb-8 flex flex-col min-w-0">
-        {/* UNIFIED STICKY TOP BAR */}
+        {/* UNIFIED STICKY TOP BAR (Fluid edge-to-edge, no leading header icon) */}
         <header className="sticky top-0 z-30 h-14 sm:h-[60px] bg-white/85 backdrop-blur-xl border-b border-sky-200/90 shadow-[0_2px_12px_rgba(2,132,199,0.05)]">
-          <div className="max-w-6xl mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-            {/* Left: Dynamic Active Tab Title */}
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${currentMeta.tone}`}
-              >
-                <CurrentIcon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-tight truncate">
-                  {currentMeta.title}
-                </h1>
-                <p className="hidden sm:block text-[11px] text-slate-600 font-medium truncate">
-                  {currentMeta.subtitle}
-                </p>
-              </div>
+          <div className="w-full h-full px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-3">
+            {/* Left: Clean Dynamic Active Tab Title */}
+            <div className="min-w-0">
+              <h1 className="font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-tight truncate">
+                {currentMeta.title}
+              </h1>
+              <p className="hidden sm:block text-[11px] text-slate-600 font-medium truncate">
+                {currentMeta.subtitle}
+              </p>
             </div>
 
             {/* Right: Actions */}
@@ -598,8 +590,8 @@ export default function AdminPage({ onNavigate }) {
           </div>
         </header>
 
-        {/* Dashboard Body (Straight into 2 KPI Cards + Active Tab Content) */}
-        <div className="max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 animate-view-in">
+        {/* Dashboard Body (Fluid across wide screens, aligned with header) */}
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-6 space-y-5 animate-view-in">
           {/* 2 KPI CARDS ONLY */}
           <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button
