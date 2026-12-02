@@ -890,7 +890,9 @@
       }
     }
 
-    // 10. Xuất CSV Excel chuẩn UTF-8 (Thông minh: hỗ trợ cả Hồ sơ SOS & Tiến độ Học sinh)
+    // 10. Xuất CSV Excel chuẩn UTF-8 (Chống Excel tự đổi 6/6 -> 6-Jun và ngày -> ########)
+    const excelText = v => '="' + String(v == null ? '' : v).replace(/["\r\n]/g, '') + '"';
+
     function downloadCsvFile(filename, csvContent) {
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -921,13 +923,14 @@
         const p = cachedProgress[k];
         const modCount = Array.isArray(p.modulesDone) ? p.modulesDone.length : 0;
         const pct = Math.round((modCount / 6) * 100) + '%';
+        const cleanDate = String(p.updatedAt || '').replace(/[^0-9/:.,\-\s]/g, '');
         const row = [
           '"' + csvSafe(p.studentCode || k).replace(/"/g, '""') + '"',
-          modCount + '/6',
+          excelText(modCount + '/6'),
           pct,
           p.gameScore || 0,
           p.badges || 0,
-          '"' + csvSafe(p.updatedAt || '').replace(/"/g, '""') + '"'
+          excelText(cleanDate)
         ];
         csv += row.join(',') + '\n';
       });
@@ -956,11 +959,12 @@
       let csv = '\uFEFFMã Ticket,Loại nguy cơ,Nội dung phản ánh,Ngày gửi,Tiến trình SRP-4,Trạng thái,Ghi chú Tổ tư vấn\n';
       sosKeys.forEach(k => {
         const r = cachedReports[k];
+        const cleanDate = String(r.date || '').replace(/[^0-9/:.,\-\s]/g, '');
         const row = [
           r.code,
           '"' + csvSafe(r.category || '').replace(/"/g, '""') + '"',
           '"' + csvSafe(r.content || '').replace(/"/g, '""') + '"',
-          r.date || '',
+          excelText(cleanDate),
           'Bước ' + (r.step || 1),
           '"' + (r.status || '').replace(/"/g, '""') + '"',
           '"' + csvSafe(r.note || '').replace(/"/g, '""') + '"'
