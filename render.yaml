@@ -3,7 +3,7 @@ services:
     name: peer-safe-api
     runtime: node
     plan: free
-    buildCommand: npm --prefix backend install
+    buildCommand: npm --prefix backend install && npm --prefix frontend install && npm --prefix frontend run build
     startCommand: npm --prefix backend start
     healthCheckPath: /api/health
     envVars:

@@ -1,9 +1,7 @@
-const CACHE_NAME = 'peersafe-v2.7';
+const CACHE_NAME = 'peersafe-react-v3.0';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/admin.html',
-  '/standee.html',
   '/config.js',
   '/manifest.json',
   '/icon.svg',

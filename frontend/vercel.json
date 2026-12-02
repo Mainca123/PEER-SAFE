@@ -1,12 +1,7 @@
 {
-  "cleanUrls": true,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/gv", "destination": "/admin.html" },
-    { "source": "/qr", "destination": "/standee.html" },
-    { "source": "/standee", "destination": "/standee.html" },
-    { "source": "/Trang_Web_PEER_SAFE_Hoc_Sinh.html", "destination": "/index.html" },
-    { "source": "/Trang_Web_PEER_SAFE_Quan_Tri_GV.html", "destination": "/admin.html" },
-    { "source": "/Standee_QR_Trang_Web_PEER_SAFE_A4.html", "destination": "/standee.html" }
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

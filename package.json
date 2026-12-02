@@ -5,6 +5,9 @@
   "description": "PEER-SAFE 2.0 – Nền tảng can thiệp đồng đẳng đa tầng (tách biệt Frontend & Backend Node.js Express + MySQL/TiDB Cloud)",
   "scripts": {
     "install:backend": "npm --prefix backend install",
+    "install:frontend": "npm --prefix frontend install",
+    "build:frontend": "npm --prefix frontend run build",
+    "dev:frontend": "npm --prefix frontend run dev",
     "start": "npm --prefix backend start",
     "dev": "npm --prefix backend run dev"
   },

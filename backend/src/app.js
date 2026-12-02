@@ -45,19 +45,37 @@ function createApp() {
     next();
   }, apiRoutes);
 
-  // Optional static Frontend serving (useful for local classroom / single-service deploy)
-  if (env.serveFrontend && fs.existsSync(env.frontendDir)) {
-    const sendFe = (filename) => (req, res) => {
+  // Optional static Frontend serving (supports Vite React build in frontend/dist or legacy static frontend/)
+  const distDir = path.join(env.frontendDir, 'dist');
+  const staticFrontendDir = fs.existsSync(path.join(distDir, 'index.html'))
+    ? distDir
+    : env.frontendDir;
+
+  if (env.serveFrontend && fs.existsSync(staticFrontendDir)) {
+    const sendSpa = (req, res) => {
       res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(path.join(env.frontendDir, filename));
+      res.sendFile(path.join(staticFrontendDir, 'index.html'));
     };
 
-    app.get(['/', '/index.html', '/Trang_Web_PEER_SAFE_Hoc_Sinh.html'], sendFe('index.html'));
-    app.get(['/admin', '/gv', '/admin.html', '/Trang_Web_PEER_SAFE_Quan_Tri_GV.html'], sendFe('admin.html'));
-    app.get(['/qr', '/standee', '/standee.html', '/Standee_QR_Trang_Web_PEER_SAFE_A4.html'], sendFe('standee.html'));
+    app.get(
+      [
+        '/',
+        '/index.html',
+        '/admin',
+        '/gv',
+        '/admin.html',
+        '/qr',
+        '/standee',
+        '/standee.html',
+        '/Trang_Web_PEER_SAFE_Hoc_Sinh.html',
+        '/Trang_Web_PEER_SAFE_Quan_Tri_GV.html',
+        '/Standee_QR_Trang_Web_PEER_SAFE_A4.html'
+      ],
+      sendSpa
+    );
 
     app.use(
-      express.static(env.frontendDir, {
+      express.static(staticFrontendDir, {
         index: 'index.html',
         dotfiles: 'deny',
         maxAge: '1d'

@@ -5,9 +5,11 @@ backend/.env
 backend/data/
 data/
 
-# Dependencies
+# Dependencies & Build Output
 node_modules/
 backend/node_modules/
+frontend/node_modules/
+frontend/dist/
 
 # Tài liệu báo cáo Word & tệp tạm Office
 *.docx
