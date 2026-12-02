@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { DeviceProvider } from './context/DeviceContext';
 import StudentApp from './pages/StudentApp';
 import AdminPage from './pages/AdminPage';
 import StandeePage from './pages/StandeePage';
+import { scrollToTopInstant } from './utils/storage';
 
 function resolveRoute(pathname) {
   const p = (pathname || '/').toLowerCase();
@@ -28,14 +30,18 @@ export default function App() {
       window.history.pushState({}, '', path);
     }
     setRoute(resolveRoute(path));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopInstant();
   };
 
-  if (route === 'admin') {
-    return <AdminPage onNavigate={navigate} />;
-  }
-  if (route === 'standee') {
-    return <StandeePage onNavigate={navigate} />;
-  }
-  return <StudentApp onNavigate={navigate} />;
+  return (
+    <DeviceProvider>
+      {route === 'admin' ? (
+        <AdminPage onNavigate={navigate} />
+      ) : route === 'standee' ? (
+        <StandeePage onNavigate={navigate} />
+      ) : (
+        <StudentApp onNavigate={navigate} />
+      )}
+    </DeviceProvider>
+  );
 }

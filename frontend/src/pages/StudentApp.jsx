@@ -19,6 +19,7 @@ import ScenariosView from '../components/ScenariosView';
 import PeerConnectView from '../components/PeerConnectView';
 import SafeTrackView from '../components/SafeTrackView';
 import QrModal from '../components/QrModal';
+import { useDeviceMode } from '../context/DeviceContext';
 import {
   STORAGE_KEYS,
   logActivity,
@@ -74,6 +75,7 @@ const TAB_META = {
 };
 
 export default function StudentApp({ onNavigate }) {
+  const { isMobile, isDesktop } = useDeviceMode();
   const [activeTab, setActiveTab] = useState('home');
   const [qrOpen, setQrOpen] = useState(false);
 
@@ -169,12 +171,13 @@ export default function StudentApp({ onNavigate }) {
   return (
     <div className="min-h-screen flex flex-col">
       {/* ===================================================================== */}
-      {/* DESKTOP / LAPTOP SLIM LEFT SIDEBAR (fixed left, lg+, 236px)           */}
+      {/* DESKTOP / LAPTOP SLIM LEFT SIDEBAR (rendered only in Desktop mode)    */}
       {/* ===================================================================== */}
-      <aside
-        aria-label="Thanh điều hướng chính"
-        className="hidden lg:flex fixed top-0 left-0 bottom-0 w-[236px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-200/90 shadow-[0_0_28px_rgba(2,132,199,0.08)] flex-col justify-between p-3.5"
-      >
+      {isDesktop && (
+        <aside
+          aria-label="Thanh điều hướng chính"
+          className="flex fixed top-0 left-0 bottom-0 w-[236px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-200/90 shadow-[0_0_28px_rgba(2,132,199,0.08)] flex-col justify-between p-3.5"
+        >
         {/* Top Brand Identity + Clean Vertical Tabs (no number badges) */}
         <div className="space-y-4">
           <button
@@ -265,20 +268,25 @@ export default function StudentApp({ onNavigate }) {
             </button>
           </div>
         </div>
-      </aside>
+        </aside>
+      )}
 
       {/* ===================================================================== */}
-      {/* MAIN CONTENT SHELL (Left offset 236px on Desktop, Bottom bar Mobile)  */}
+      {/* MAIN CONTENT SHELL (Auto-adapts to detected Desktop vs Mobile mode)   */}
       {/* ===================================================================== */}
-      <main className="flex-1 lg:pl-[236px] pb-24 lg:pb-8 flex flex-col min-w-0">
-        {/* UNIFIED STICKY TOP BAR (Fluid edge-to-edge on wide screens, no leading header icon) */}
+      <main
+        className={`flex-1 flex flex-col min-w-0 ${
+          isDesktop ? 'pl-[236px] pb-8' : 'pb-24'
+        }`}
+      >
+        {/* UNIFIED STICKY TOP BAR */}
         <header className="sticky top-0 z-30 h-14 sm:h-[60px] bg-white/85 backdrop-blur-xl border-b border-sky-200/90 shadow-[0_2px_12px_rgba(2,132,199,0.05)]">
           <div className="w-full h-full px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-3">
             {/* Left: Clean Page Title (Mobile Home keeps brand logo; all other views pure crisp text) */}
             <div className="flex items-center gap-2.5 min-w-0">
-              {activeTab === 'home' ? (
+              {isMobile && activeTab === 'home' ? (
                 <>
-                  <div className="lg:hidden w-8 h-8 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
                     <img
                       src="/logo_peersafe.png?v=4"
                       alt="Logo PEER-SAFE"
@@ -286,13 +294,10 @@ export default function StudentApp({ onNavigate }) {
                     />
                   </div>
                   <div className="min-w-0">
-                    <div className="lg:hidden font-heading font-black text-base text-slate-950 leading-tight truncate">
+                    <div className="font-heading font-black text-base text-slate-950 leading-tight truncate">
                       PEER-SAFE
                     </div>
-                    <h1 className="hidden lg:block font-heading font-extrabold text-base text-slate-950 leading-tight truncate">
-                      {currentMeta.title}
-                    </h1>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-600 font-medium truncate">
+                    <p className="text-[10.5px] text-slate-600 font-medium truncate">
                       {currentMeta.subtitle}
                     </p>
                   </div>
@@ -309,64 +314,64 @@ export default function StudentApp({ onNavigate }) {
               )}
             </div>
 
-            {/* Right: Contextual Desktop Chips & Mobile Quick Actions */}
+            {/* Right: Mode-specific Actions */}
             <div className="flex items-center gap-2 shrink-0">
-              {/* Desktop contextual actions */}
-              <div className="hidden lg:flex items-center gap-2">
-                {activeTab === 'learn' && (
+              {isDesktop ? (
+                <div className="flex items-center gap-2">
+                  {activeTab === 'learn' && (
+                    <button
+                      type="button"
+                      onClick={() => selectTab('scenarios')}
+                      className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition"
+                    >
+                      <Library className="w-3.5 h-3.5 text-amber-700" />
+                      <span>Kho 15 tình huống</span>
+                    </button>
+                  )}
+                  {studentCode && (
+                    <button
+                      type="button"
+                      onClick={() => selectTab('track')}
+                      className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-mono font-bold flex items-center gap-1.5 transition"
+                      title="Mã học sinh ẩn danh"
+                    >
+                      <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
+                      <span>{studentCode}</span>
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => selectTab('scenarios')}
-                    className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition"
+                    onClick={() => selectTab('learn')}
+                    className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-slate-800 font-semibold transition"
                   >
-                    <Library className="w-3.5 h-3.5 text-amber-700" />
-                    <span>Kho 15 tình huống</span>
+                    Tiến độ:{' '}
+                    <strong className="font-mono text-sky-900 font-extrabold">
+                      {learnDone.length}/6
+                    </strong>
                   </button>
-                )}
-                {studentCode && (
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => selectTab('track')}
-                    className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-mono font-bold flex items-center gap-1.5 transition"
-                    title="Mã học sinh ẩn danh"
+                    onClick={() => setQrOpen(true)}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
+                    title="Quét mã QR"
                   >
-                    <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>{studentCode}</span>
+                    <QrCode className="w-3.5 h-3.5 text-sky-700" />
+                    <span>QR</span>
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => selectTab('learn')}
-                  className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-slate-800 font-semibold transition"
-                >
-                  Tiến độ:{' '}
-                  <strong className="font-mono text-sky-900 font-extrabold">
-                    {learnDone.length}/6
-                  </strong>
-                </button>
-              </div>
-
-              {/* Mobile quick actions */}
-              <div className="flex lg:hidden items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setQrOpen(true)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
-                  title="Quét mã QR"
-                >
-                  <QrCode className="w-3.5 h-3.5 text-sky-700" />
-                  <span>QR</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/admin')}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
-                  title="Cổng Quản trị Giáo viên"
-                >
-                  <KeyRound className="w-3.5 h-3.5 text-teal-700" />
-                  <span>GV</span>
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/admin')}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
+                    title="Cổng Quản trị Giáo viên"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-teal-700" />
+                    <span>GV</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -412,41 +417,43 @@ export default function StudentApp({ onNavigate }) {
       </main>
 
       {/* ===================================================================== */}
-      {/* MOBILE BOTTOM TABBAR (fixed bottom, < lg)                             */}
+      {/* MOBILE BOTTOM TABBAR (rendered only in Mobile mode)                   */}
       {/* ===================================================================== */}
-      <nav
-        aria-label="Điều hướng điện thoại"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-sky-300 shadow-[0_-6px_24px_rgba(2,132,199,0.12)] pb-safe"
-      >
-        <div className="grid grid-cols-6 gap-0.5 px-1.5 pt-1.5 pb-1">
-          {mobileTabs.map((t) => {
-            const Icon = t.icon;
-            const isActive =
-              activeTab === t.id || (t.id === 'learn' && activeTab === 'scenarios');
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => selectTab(t.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition min-h-[48px] ${
-                  isActive
-                    ? t.urgent
-                      ? 'bg-rose-600 text-white shadow-sm'
-                      : 'bg-sky-100 text-sky-900 font-extrabold'
-                    : t.urgent
-                      ? 'text-rose-700 font-bold'
-                      : 'text-slate-700 font-semibold hover:bg-sky-50'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="text-[10px] leading-tight truncate max-w-full px-0.5">
-                  {t.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {isMobile && (
+        <nav
+          aria-label="Điều hướng điện thoại"
+          className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-sky-300 shadow-[0_-6px_24px_rgba(2,132,199,0.12)] pb-safe"
+        >
+          <div className="grid grid-cols-6 gap-0.5 px-1.5 pt-1.5 pb-1">
+            {mobileTabs.map((t) => {
+              const Icon = t.icon;
+              const isActive =
+                activeTab === t.id || (t.id === 'learn' && activeTab === 'scenarios');
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => selectTab(t.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition min-h-[48px] ${
+                    isActive
+                      ? t.urgent
+                        ? 'bg-rose-600 text-white shadow-sm'
+                        : 'bg-sky-100 text-sky-900 font-extrabold'
+                      : t.urgent
+                        ? 'text-rose-700 font-bold'
+                        : 'text-slate-700 font-semibold hover:bg-sky-50'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="text-[10px] leading-tight truncate max-w-full px-0.5">
+                    {t.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       {/* QR MODAL */}
       <QrModal

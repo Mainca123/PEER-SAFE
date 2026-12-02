@@ -20,6 +20,7 @@ import {
   KeyRound,
   Paperclip
 } from 'lucide-react';
+import { useDeviceMode } from '../context/DeviceContext';
 import {
   STORAGE_KEYS,
   apiUrl,
@@ -80,6 +81,7 @@ const ADMIN_TAB_META = {
 };
 
 export default function AdminPage({ onNavigate }) {
+  const { isMobile, isDesktop } = useDeviceMode();
   const [isAuth, setIsAuth] = useState(
     () =>
       sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === 'true' &&
@@ -417,12 +419,13 @@ export default function AdminPage({ onNavigate }) {
   return (
     <div className="min-h-screen flex flex-col">
       {/* ===================================================================== */}
-      {/* DESKTOP / LAPTOP SLIM LEFT SIDEBAR (fixed left, lg+, 236px)           */}
+      {/* DESKTOP / LAPTOP SLIM LEFT SIDEBAR (rendered only in Desktop mode)    */}
       {/* ===================================================================== */}
-      <aside
-        aria-label="Thanh điều hướng quản trị"
-        className="hidden lg:flex fixed top-0 left-0 bottom-0 w-[236px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-200/90 shadow-[0_0_28px_rgba(2,132,199,0.08)] flex-col justify-between p-3.5"
-      >
+      {isDesktop && (
+        <aside
+          aria-label="Thanh điều hướng quản trị"
+          className="flex fixed top-0 left-0 bottom-0 w-[236px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-200/90 shadow-[0_0_28px_rgba(2,132,199,0.08)] flex-col justify-between p-3.5"
+        >
         <div className="space-y-4">
           <button
             type="button"
@@ -520,13 +523,18 @@ export default function AdminPage({ onNavigate }) {
             </button>
           </div>
         </div>
-      </aside>
+        </aside>
+      )}
 
       {/* ===================================================================== */}
       {/* MAIN CONTENT SHELL                                                    */}
       {/* ===================================================================== */}
-      <main className="flex-1 lg:pl-[236px] pb-24 lg:pb-8 flex flex-col min-w-0">
-        {/* UNIFIED STICKY TOP BAR (Fluid edge-to-edge, no leading header icon) */}
+      <main
+        className={`flex-1 flex flex-col min-w-0 ${
+          isDesktop ? 'pl-[236px] pb-8' : 'pb-24'
+        }`}
+      >
+        {/* UNIFIED STICKY TOP BAR */}
         <header className="sticky top-0 z-30 h-14 sm:h-[60px] bg-white/85 backdrop-blur-xl border-b border-sky-200/90 shadow-[0_2px_12px_rgba(2,132,199,0.05)]">
           <div className="w-full h-full px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-3">
             {/* Left: Clean Dynamic Active Tab Title */}
@@ -539,65 +547,65 @@ export default function AdminPage({ onNavigate }) {
               </p>
             </div>
 
-            {/* Right: Actions */}
+            {/* Right: Mode-specific Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Desktop status + refresh */}
-              <div className="hidden lg:flex items-center gap-2">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                  <span className="font-mono font-bold text-emerald-950">AES-256-GCM</span>
+              {isDesktop ? (
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                    <span className="font-mono font-bold text-emerald-950">AES-256-GCM</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={loadData}
+                    disabled={refreshing}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-xs font-bold transition"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-sky-700 ${refreshing ? 'animate-spin' : ''}`} />
+                    <span>{refreshing ? 'Đang tải...' : 'Làm mới'}</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={loadData}
-                  disabled={refreshing}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-xs font-bold transition"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 text-sky-700 ${refreshing ? 'animate-spin' : ''}`} />
-                  <span>{refreshing ? 'Đang tải...' : 'Làm mới'}</span>
-                </button>
-              </div>
-
-              {/* Mobile compact actions */}
-              <div className="flex lg:hidden items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={loadData}
-                  disabled={refreshing}
-                  className="p-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 transition"
-                  title="Làm mới"
-                  aria-label="Làm mới"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-                </button>
-                <button
-                  type="button"
-                  onClick={exportHeaderCsv}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition"
-                  title="Xuất Excel (.CSV)"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>CSV</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/')}
-                  className="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
-                  title="Về trang học sinh"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
-                  <span>HS</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="p-1.5 rounded-xl bg-sky-50 hover:bg-rose-50 border border-sky-200 text-slate-800 hover:text-rose-700 transition"
-                  title="Đăng xuất"
-                  aria-label="Đăng xuất"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={loadData}
+                    disabled={refreshing}
+                    className="p-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 transition"
+                    title="Làm mới"
+                    aria-label="Làm mới"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportHeaderCsv}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition"
+                    title="Xuất Excel (.CSV)"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/')}
+                    className="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
+                    title="Về trang học sinh"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
+                    <span>HS</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="p-1.5 rounded-xl bg-sky-50 hover:bg-rose-50 border border-sky-200 text-slate-800 hover:text-rose-700 transition"
+                    title="Đăng xuất"
+                    aria-label="Đăng xuất"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -1046,40 +1054,42 @@ export default function AdminPage({ onNavigate }) {
       </main>
 
       {/* ===================================================================== */}
-      {/* MOBILE BOTTOM TABBAR (fixed bottom, < lg)                             */}
+      {/* MOBILE BOTTOM TABBAR (rendered only in Mobile mode)                   */}
       {/* ===================================================================== */}
-      <nav
-        aria-label="Điều hướng quản trị điện thoại"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-sky-300 shadow-[0_-6px_24px_rgba(2,132,199,0.12)] pb-safe"
-      >
-        <div className="grid grid-cols-4 gap-1 px-2 pt-1.5 pb-1">
-          {adminTabs.map((t) => {
-            const Icon = t.icon;
-            const isActive = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => selectTab(t.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition min-h-[48px] relative ${
-                  isActive
-                    ? t.urgent
-                      ? 'bg-rose-600 text-white shadow-sm'
-                      : 'bg-sky-100 text-sky-900 font-extrabold'
-                    : t.urgent
-                      ? 'text-rose-700 font-bold'
-                      : 'text-slate-700 font-semibold hover:bg-sky-50'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="text-[10px] leading-tight truncate max-w-full px-0.5">
-                  {t.shortLabel}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {isMobile && (
+        <nav
+          aria-label="Điều hướng quản trị điện thoại"
+          className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-sky-300 shadow-[0_-6px_24px_rgba(2,132,199,0.12)] pb-safe"
+        >
+          <div className="grid grid-cols-4 gap-1 px-2 pt-1.5 pb-1">
+            {adminTabs.map((t) => {
+              const Icon = t.icon;
+              const isActive = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => selectTab(t.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition min-h-[48px] relative ${
+                    isActive
+                      ? t.urgent
+                        ? 'bg-rose-600 text-white shadow-sm'
+                        : 'bg-sky-100 text-sky-900 font-extrabold'
+                      : t.urgent
+                        ? 'text-rose-700 font-bold'
+                        : 'text-slate-700 font-semibold hover:bg-sky-50'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="text-[10px] leading-tight truncate max-w-full px-0.5">
+                    {t.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

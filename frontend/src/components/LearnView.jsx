@@ -15,6 +15,7 @@ import {
   MessageSquareQuote
 } from 'lucide-react';
 import { LEARN_TOPICS } from '../data/learnTopics';
+import { useDeviceMode } from '../context/DeviceContext';
 import { scrollToTopInstant, triggerHaptic } from '../utils/storage';
 
 const ACCENT_MAP = {
@@ -27,6 +28,7 @@ const ACCENT_MAP = {
 };
 
 export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpenScenarios }) {
+  const { isMobile } = useDeviceMode();
   const [activeTopic, setActiveTopic] = useState(null);
   const [selectedOpt, setSelectedOpt] = useState(null);
   const [speaking, setSpeaking] = useState(false);
@@ -194,13 +196,21 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
         </section>
 
         {/*
-          RESPONSIVE ORDER:
-          - Mobile (< lg): 1. Bối cảnh nhập vai -> 2. Thử thách phản xạ (Câu hỏi) -> 3. Gợi ý / Bí kíp ở cuối
-          - Desktop (lg+): Col 1 = Bối cảnh (row 1) + Gợi ý/Bí kíp (row 2); Col 2 = Thử thách phản xạ (row-span-2)
+          DEVICE-AWARE ORDER:
+          - Mobile mode: single-column seamless flow (1. Bối cảnh -> 2. Câu hỏi -> 3. Gợi ý / Bí kíp ở cuối)
+          - Desktop mode: 2-column studio (Col 1 = Bối cảnh + Gợi ý/Bí kíp; Col 2 = Câu hỏi)
         */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        <section
+          className={`grid gap-4 sm:gap-5 items-start ${
+            isMobile ? 'grid-cols-1' : 'grid-cols-12'
+          }`}
+        >
           {/* 1. ROLEPLAY SCENARIO CARD */}
-          <article className="lg:col-span-6 p-5 sm:p-6 rounded-3xl bg-white/95 border border-rose-200 shadow-card space-y-4">
+          <article
+            className={`${
+              isMobile ? '' : 'col-span-6'
+            } p-5 sm:p-6 rounded-3xl bg-white/95 border border-rose-200 shadow-card space-y-4`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-rose-100">
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
                 <Clock className="w-3.5 h-3.5 shrink-0" />
@@ -245,7 +255,11 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
           </article>
 
           {/* 2. INTERACTIVE QUIZ CARD (Immediately follows Scenario on Mobile; Right column on Desktop) */}
-          <div className="lg:col-span-6 lg:row-span-2 p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-4 sm:space-y-5">
+          <div
+            className={`${
+              isMobile ? '' : 'col-span-6 row-span-2'
+            } p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-4 sm:space-y-5`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-sky-200">
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-900">
                 <Target className="w-4 h-4 text-sky-700" />
@@ -339,7 +353,7 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
           </div>
 
           {/* 3. HINT / UNLOCKED PLAYBOOK (At bottom on Mobile; Under Scenario on Desktop) */}
-          <div className="lg:col-span-6">
+          <div className={isMobile ? '' : 'col-span-6'}>
             {unlocked ? (
               <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-emerald-50 via-teal-50 to-white border-2 border-emerald-400 shadow-card space-y-3 animate-view-in">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-800">
@@ -391,20 +405,22 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
   return (
     <div className="space-y-5 animate-view-in">
       {/* Compact mobile progress & scenarios shortcut */}
-      <div className="lg:hidden flex items-center justify-between gap-2">
-        <div className="px-3 py-1.5 rounded-xl bg-white/95 border border-sky-200 text-xs text-slate-800">
-          Tiến độ:{' '}
-          <strong className="font-mono font-black text-teal-800">{learnDone.length}/6</strong>
+      {isMobile && (
+        <div className="flex items-center justify-between gap-2">
+          <div className="px-3 py-1.5 rounded-xl bg-white/95 border border-sky-200 text-xs text-slate-800">
+            Tiến độ:{' '}
+            <strong className="font-mono font-black text-teal-800">{learnDone.length}/6</strong>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenScenarios}
+            className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition"
+          >
+            <Library className="w-3.5 h-3.5 text-amber-700" />
+            <span>Kho 15 tình huống</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onOpenScenarios}
-          className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition"
-        >
-          <Library className="w-3.5 h-3.5 text-amber-700" />
-          <span>Kho 15 tình huống</span>
-        </button>
-      </div>
+      )}
 
       {/* 6 Modules Grid */}
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
