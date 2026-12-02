@@ -388,14 +388,6 @@ export default function AdminPage({ onNavigate }) {
             </form>
           </div>
         </main>
-
-        <footer className="max-w-5xl mx-auto w-full pt-4 border-t border-sky-300/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-700">
-          <div className="flex items-center gap-2 font-bold text-slate-950">
-            <img src="/logo_peersafe.png?v=4" alt="PEER-SAFE" className="w-4 h-4 object-contain" />
-            <span>PEER-SAFE ADMIN</span>
-          </div>
-          <span>Nền tảng can thiệp đồng đẳng số dành cho học sinh THPT</span>
-        </footer>
       </div>
     );
   }
@@ -1072,20 +1064,6 @@ export default function AdminPage({ onNavigate }) {
               </div>
             </section>
           )}
-
-          {/* Clean Footer (Matching StudentApp.jsx Footer) */}
-          <footer className="mt-10 pt-5 border-t border-sky-300/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-700">
-            <div className="flex items-center gap-2 font-bold text-slate-950">
-              <img src="/logo_peersafe.png?v=4" alt="PEER-SAFE" className="w-5 h-5 object-contain" />
-              <span>PEER-SAFE ADMIN</span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-sky-300 text-sky-900">
-                Cổng Quản trị Giáo viên
-              </span>
-            </div>
-            <div className="text-[11px] text-slate-700">
-              Phục vụ công tác can thiệp tâm lý học đường &amp; NCKH THPT 2026–2027
-            </div>
-          </footer>
         </div>
       </main>
 

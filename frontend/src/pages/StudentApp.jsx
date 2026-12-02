@@ -199,20 +199,6 @@ export default function StudentApp({ onNavigate }) {
               onOpenAdmin={() => onNavigate('/admin')}
             />
           )}
-
-          {/* Clean Footer */}
-          <footer className="mt-10 pt-5 border-t border-sky-300/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-700">
-            <div className="flex items-center gap-2 font-bold text-slate-950">
-              <img src="/logo_peersafe.png?v=4" alt="PEER-SAFE" className="w-5 h-5 object-contain" />
-              <span>PEER-SAFE</span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-sky-300 text-sky-900">
-                Học an toàn – Chơi thông minh – Sống bản lĩnh
-              </span>
-            </div>
-            <div className="text-[11px] text-slate-700">
-              Nền tảng can thiệp đồng đẳng số dành cho học sinh THPT
-            </div>
-          </footer>
         </div>
       </main>
 
