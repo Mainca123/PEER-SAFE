@@ -1,7 +1,7 @@
 'use strict';
 
 const env = require('../config/env');
-const PostgresStore = require('./postgresStore');
+const MysqlStore = require('./mysqlStore');
 const FileStore = require('./fileStore');
 
 let storeInstance = null;
@@ -9,16 +9,18 @@ let storeInstance = null;
 async function initDatabase() {
   if (storeInstance) return storeInstance;
 
-  if (env.databaseUrl) {
-    const pgStore = new PostgresStore();
-    await pgStore.init();
-    storeInstance = pgStore;
-    console.log('[DB] Connected to PostgreSQL via DATABASE_URL');
+  if (env.db.host && env.db.user) {
+    const mysqlStore = new MysqlStore();
+    await mysqlStore.init();
+    storeInstance = mysqlStore;
+    console.log(
+      `[DB] Connected to ${mysqlStore.type.toUpperCase()} (${env.db.host}:${env.db.port}/${env.db.name})`
+    );
   } else {
     const fileStore = new FileStore();
     await fileStore.init();
     storeInstance = fileStore;
-    console.log('[DB] DATABASE_URL not set -> using local encrypted JSON store:', fileStore.dbFile);
+    console.log('[DB] DB_HOST not set -> using local encrypted JSON store:', fileStore.dbFile);
   }
   return storeInstance;
 }

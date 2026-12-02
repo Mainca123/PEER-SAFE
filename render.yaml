@@ -9,14 +9,24 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: TZ
+        value: Asia/Ho_Chi_Minh
       - key: SERVE_FRONTEND
         value: "true"
       - key: CORS_ORIGIN
         value: "*"
-      - key: DATABASE_URL
+      - key: DB_HOST
         sync: false
-      - key: DATABASE_SSL
-        value: "true"
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: peer_safe
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL
+        value: VerifyFull
       - key: ADMIN_USER
         value: admin
       - key: ADMIN_PASS
@@ -27,6 +37,8 @@ services:
         value: TuVan@2026
       - key: AMBASSADOR_CODES
         value: DAISU2026,SAFEPEER
+      - key: JWT_EXPIRY_DAYS
+        value: "7"
       - key: JWT_SECRET
         generateValue: true
       - key: DATA_ENCRYPTION_KEY

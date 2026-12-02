@@ -9,8 +9,9 @@ COPY frontend ./frontend
 
 RUN mkdir -p /app/backend/data
 ENV NODE_ENV=production
-ENV PORT=8081
+ENV PORT=8080
+ENV TZ=Asia/Ho_Chi_Minh
 ENV DATA_DIR=/app/backend/data
 
-EXPOSE 8081
+EXPOSE 8080
 CMD ["node", "backend/src/server.js"]

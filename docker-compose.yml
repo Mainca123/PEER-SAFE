@@ -1,16 +1,18 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: peersafe-postgres
+  mysql:
+    image: mysql:8.0
+    container_name: peersafe-mysql
     restart: unless-stopped
     environment:
-      POSTGRES_USER: peersafe
-      POSTGRES_PASSWORD: peersafe_change_me
-      POSTGRES_DB: peersafe
+      MYSQL_ROOT_PASSWORD: peersafe_root_change_me
+      MYSQL_DATABASE: peer_safe
+      MYSQL_USER: peersafe
+      MYSQL_PASSWORD: peersafe_change_me
+      TZ: Asia/Ho_Chi_Minh
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - peersafe_pgdata:/var/lib/postgresql/data
+      - peersafe_mysqldata:/var/lib/mysql
 
   backend:
     build:
@@ -19,14 +21,19 @@ services:
     container_name: peersafe-backend
     restart: unless-stopped
     depends_on:
-      - postgres
+      - mysql
     ports:
-      - "8081:8081"
+      - "8080:8080"
     environment:
       NODE_ENV: production
-      PORT: 8081
-      DATABASE_URL: postgresql://peersafe:peersafe_change_me@postgres:5432/peersafe
-      DATABASE_SSL: "false"
+      PORT: 8080
+      TZ: Asia/Ho_Chi_Minh
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: peer_safe
+      DB_USER: peersafe
+      DB_PASS: peersafe_change_me
+      DB_SSL: "false"
       CORS_ORIGIN: "*"
       SERVE_FRONTEND: "true"
       ADMIN_USER: ${ADMIN_USER:-admin}
@@ -35,7 +42,8 @@ services:
       GVCN_PASS: ${GVCN_PASS:-TuVan@2026}
       AMBASSADOR_CODES: ${AMBASSADOR_CODES:-DAISU2026,SAFEPEER}
       JWT_SECRET: ${JWT_SECRET:-replace-with-32-char-jwt-secret}
+      JWT_EXPIRY_DAYS: ${JWT_EXPIRY_DAYS:-7}
       DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-replace-with-32-char-aes-key}
 
 volumes:
-  peersafe_pgdata:
+  peersafe_mysqldata:

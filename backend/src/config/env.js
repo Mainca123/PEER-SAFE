@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const dotenv = require('dotenv');
 
-// Load .env from backend/.env first, then project root .env (root fills missing vars)
+// Load .env from backend/.env first, then project root .env
 const backendEnvPath = path.resolve(__dirname, '../../.env');
 const rootEnvPath = path.resolve(__dirname, '../../../.env');
 if (fs.existsSync(backendEnvPath)) {
@@ -57,19 +57,31 @@ const corsOrigins = (process.env.CORS_ORIGIN || '*')
   .map((s) => s.trim())
   .filter(Boolean);
 
+const jwtExpiryDays = parseFloat(process.env.JWT_EXPIRY_DAYS || '7');
+const defaultJwtTtlMs = Number.isFinite(jwtExpiryDays) && jwtExpiryDays > 0
+  ? Math.round(jwtExpiryDays * 24 * 60 * 60 * 1000)
+  : 7 * 24 * 60 * 60 * 1000;
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
-  port: parseInt(process.env.PORT || '8081', 10),
+  port: parseInt(process.env.PORT || '8080', 10),
   host: process.env.HOST || '0.0.0.0',
+  tz: process.env.TZ || 'Asia/Ho_Chi_Minh',
 
-  // Database config from .env (PostgreSQL URL e.g. Neon/Supabase/Render; empty => local JSON fallback)
-  databaseUrl: (process.env.DATABASE_URL || '').trim(),
-  databaseSsl: process.env.DATABASE_SSL !== 'false',
+  // MySQL / TiDB Cloud configuration from .env
+  db: {
+    host: (process.env.DB_HOST || '').trim(),
+    port: parseInt(process.env.DB_PORT || '4000', 10),
+    name: (process.env.DB_NAME || 'peer_safe').trim().replace(/[^a-zA-Z0-9_]/g, ''),
+    user: (process.env.DB_USER || '').trim(),
+    pass: process.env.DB_PASS || '',
+    sslMode: (process.env.DB_SSL || 'VerifyFull').trim()
+  },
   dataDir: DATA_DIR,
 
   // Security & encryption
   jwtSecret: process.env.JWT_SECRET || localSecrets.jwtSecret,
-  jwtTtlMs: parseInt(process.env.JWT_TTL_MS || String(24 * 60 * 60 * 1000), 10),
+  jwtTtlMs: parseInt(process.env.JWT_TTL_MS || String(defaultJwtTtlMs), 10),
   encryptionKey: crypto
     .createHash('sha256')
     .update(process.env.DATA_ENCRYPTION_KEY || localSecrets.encKeyHex)
