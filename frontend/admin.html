@@ -466,7 +466,7 @@
           <div class="lg:col-span-7 p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
               <div>
-                <h3 class="font-bold text-white text-sm">📊 Bảng Theo Dõi Tiến Độ Học Tập Số (Nhóm Thực Nghiệm TN01–TN30)</h3>
+                <h3 class="font-bold text-white text-sm">📊 Bảng Theo Dõi Tiến Độ Học Tập Số (<span id="progressTotalCount">0</span> HS)</h3>
                 <p class="text-[11px] text-slate-400">Đồng bộ thời gian thực qua Mã nghiên cứu (Research ID) từ mục Safe Track</p>
               </div>
               <button onclick="loadProgressAndLogs()" class="px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 text-xs border border-teal-500/30 transition">
@@ -821,16 +821,19 @@
 
       if (progBox) {
         const pKeys = Object.keys(progressMap);
+        const countEl = document.getElementById('progressTotalCount');
+        if (countEl) countEl.innerText = pKeys.length;
         if (pKeys.length === 0) {
           progBox.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">Chưa có mã học sinh (TN01–TN30 / HS-10A-XX) đồng bộ trong phiên này. Học sinh chỉ cần nhập Mã nghiên cứu tại mục <strong>Tiến trình (Safe Track)</strong> để hiển thị tại đây.</div>';
         } else {
           progBox.innerHTML = pKeys.map(k => {
             const p = progressMap[k];
             const modCount = Array.isArray(p.modulesDone) ? p.modulesDone.length : 0;
-            return `<div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+            return `<div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="font-mono font-bold text-teal-400">${esc(p.studentCode)}</span>
-                <span class="text-[11px] text-slate-400 ml-2">Chuyên đề: ${modCount}/6</span>
+                <span class="text-[11px] text-slate-400 ml-2">Chuyên đề: <strong class="text-emerald-300">${modCount}/6</strong></span>
+                ${p.updatedAt ? `<span class="text-[10px] text-slate-500 ml-2">• ${esc(p.updatedAt)}</span>` : ''}
               </div>
               <div class="flex items-center gap-3 text-[11px]">
                 <span class="text-sky-300 font-bold">Điểm Game: ${p.gameScore || 0}</span>
@@ -854,7 +857,7 @@
         if (logs.length === 0) {
           logsBox.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">Chưa có nhật ký hoạt động mới trong phiên này.</div>';
         } else {
-          logsBox.innerHTML = logs.slice(0, 30).map(l => `
+          logsBox.innerHTML = logs.slice(0, 80).map(l => `
             <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
               <div class="flex items-center justify-between text-[10px]">
                 <span class="font-mono font-bold text-teal-300">${esc(l.actor || 'AN-DANH')}</span>
