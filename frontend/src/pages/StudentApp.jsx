@@ -350,7 +350,7 @@ export default function StudentApp({ onNavigate }) {
                     </strong>
                   </button>
                 </div>
-              ) : (
+              ) : (activeTab === 'home' || activeTab === 'track') ? (
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -371,7 +371,7 @@ export default function StudentApp({ onNavigate }) {
                     <span>GV</span>
                   </button>
                 </div>
-              )}
+              ) : null}
             </div>
           </div>
         </header>
