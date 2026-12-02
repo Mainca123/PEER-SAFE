@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Gamepad2,
   Flag,
@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Lock,
   Unlock,
+  ArrowLeft,
   ArrowRight,
   MessageSquareWarning,
   UserRound,
@@ -20,7 +21,10 @@ import {
   KeyRound,
   MessageSquareQuote,
   FileText,
-  Target
+  Target,
+  Map,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import {
   ESCAPE_DOORS,
@@ -28,12 +32,19 @@ import {
   RED_FLAG_MESSAGES,
   SAFE_ACTION_BRANCHES
 } from '../data/games';
-import { logActivity, triggerHaptic } from '../utils/storage';
+import { useDeviceMode } from '../context/DeviceContext';
+import { logActivity, scrollToTopInstant, triggerHaptic } from '../utils/storage';
 
 const MAZE_MAX = ESCAPE_DOORS.length * 4;
 
 export default function GamesView({ onUpdateGameScore }) {
+  const { isMobile, isDesktop } = useDeviceMode();
+
+  // Desktop always has an active tab (1..3).
+  // Mobile starts on the Game Hub (mobileGameOpen = null) so new users clearly pick a game first.
   const [activeGame, setActiveGame] = useState(1);
+  const [mobileGameOpen, setMobileGameOpen] = useState(null);
+  const [showMobileMazeMap, setShowMobileMazeMap] = useState(false);
 
   // --- GAME 1: ESCAPE ROOM STATE ---
   const [started, setStarted] = useState(false);
@@ -56,17 +67,50 @@ export default function GamesView({ onUpdateGameScore }) {
 
   const shieldRef = useRef(null);
   const roomRef = useRef(null);
+  const actionResultRef = useRef(null);
 
   // --- GAME 2: RED FLAG DETECTOR ---
   const [foundFlags, setFoundFlags] = useState([]);
   const [flagFeedback, setFlagFeedback] = useState({
     tone: 'sky',
-    title: 'Thợ săn cờ đỏ',
-    body: 'Chạm trực tiếp vào những tin nhắn có dấu hiệu bất thường ở khung chat bên cạnh để bóc trần thủ đoạn thao túng.'
+    title: 'Cách chơi',
+    body: 'Chạm trực tiếp vào những tin nhắn có dấu hiệu bất thường để bóc trần thủ đoạn thao túng.'
   });
 
   // --- GAME 3: SAFE ACTION ---
   const [selectedAction, setSelectedAction] = useState(null);
+
+  // Snap to top cleanly when opening/closing a game on mobile or advancing doors
+  useEffect(() => {
+    if (!isMobile) return;
+    scrollToTopInstant();
+    const raf = requestAnimationFrame(scrollToTopInstant);
+    const t = setTimeout(scrollToTopInstant, 50);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, [mobileGameOpen, isMobile]);
+
+  useEffect(() => {
+    if (!started) return;
+    scrollToTopInstant();
+    const raf = requestAnimationFrame(scrollToTopInstant);
+    return () => cancelAnimationFrame(raf);
+  }, [doorIdx, started]);
+
+  const openMobileGame = (gameId) => {
+    triggerHaptic();
+    setActiveGame(gameId);
+    setMobileGameOpen(gameId);
+    setShowMobileMazeMap(false);
+  };
+
+  const closeMobileGame = () => {
+    triggerHaptic();
+    setMobileGameOpen(null);
+    setShowMobileMazeMap(false);
+  };
 
   const triggerShake = () => {
     setShaking(true);
@@ -110,7 +154,7 @@ export default function GamesView({ onUpdateGameScore }) {
         ok: false,
         title: 'NGÕ CỤT — CẨN THẬN BẪY THAO TÚNG',
         text: c.feedback,
-        sub: 'Hãy quay lại ngã rẽ và chọn phương án an toàn hơn.'
+        sub: 'Hãy chọn lại phương án an toàn hơn.'
       });
       triggerShake();
       return;
@@ -185,7 +229,7 @@ export default function GamesView({ onUpdateGameScore }) {
       setTraps(0);
     }
     resetDoorState();
-    setTimeout(() => roomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    setShowMobileMazeMap(false);
   };
 
   const handleRedFlagClick = (item) => {
@@ -224,8 +268,8 @@ export default function GamesView({ onUpdateGameScore }) {
     setFoundFlags([]);
     setFlagFeedback({
       tone: 'sky',
-      title: 'Thợ săn cờ đỏ',
-      body: 'Chạm trực tiếp vào những tin nhắn có dấu hiệu bất thường ở khung chat bên cạnh để bóc trần thủ đoạn thao túng.'
+      title: 'Cách chơi',
+      body: 'Chạm trực tiếp vào những tin nhắn có dấu hiệu bất thường để bóc trần thủ đoạn thao túng.'
     });
   };
 
@@ -234,6 +278,12 @@ export default function GamesView({ onUpdateGameScore }) {
     setSelectedAction(branch);
     onUpdateGameScore('action', branch.score);
     logActivity('SAFE_ACTION_PLAYED', `Thực hành nhánh ${branch.key}`);
+    if (isMobile) {
+      setTimeout(
+        () => actionResultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+        120
+      );
+    }
   };
 
   const finalPercent = Math.round((energy * 100) / MAZE_MAX);
@@ -251,8 +301,10 @@ export default function GamesView({ onUpdateGameScore }) {
       title: 'Mê cung 7 cửa',
       desc: 'Giải mã tình huống thao túng & bật lá chắn an toàn',
       status: started ? `Cửa ${door.door}/7 • ${finalPercent}%` : '7 cửa thử thách',
+      cta: started ? `Tiếp tục Cửa ${door.door}/7` : 'Chơi ngay',
       icon: Compass,
       activeGradient: 'from-sky-600 via-blue-600 to-teal-600 shadow-sky-600/25',
+      ctaBg: 'bg-gradient-to-r from-sky-600 to-teal-600 text-white',
       inactiveIcon: 'bg-sky-50 text-sky-700 border-sky-200',
       inactivePill: 'bg-sky-50 text-sky-900 border-sky-200'
     },
@@ -262,8 +314,10 @@ export default function GamesView({ onUpdateGameScore }) {
       title: 'Red Flag Detector',
       desc: 'Soi tin nhắn giả lập & bắt gọn 5 dấu hiệu cờ đỏ',
       status: `${foundFlags.length}/5 Cờ đỏ`,
+      cta: foundFlags.length > 0 ? `Tiếp tục (${foundFlags.length}/5)` : 'Chơi ngay',
       icon: Flag,
       activeGradient: 'from-rose-600 via-red-600 to-orange-500 shadow-rose-600/25',
+      ctaBg: 'bg-gradient-to-r from-rose-600 to-orange-500 text-white',
       inactiveIcon: 'bg-rose-50 text-rose-600 border-rose-200',
       inactivePill: 'bg-rose-50 text-rose-800 border-rose-200'
     },
@@ -273,101 +327,279 @@ export default function GamesView({ onUpdateGameScore }) {
       title: 'Safe Action',
       desc: 'Mô phỏng đa nhánh & luyện phản xạ quyết định an toàn',
       status: selectedAction ? `${selectedAction.score} điểm` : '4 phương án',
+      cta: selectedAction ? 'Xem / chọn lại' : 'Chơi ngay',
       icon: Scale,
       activeGradient: 'from-indigo-600 via-purple-600 to-violet-600 shadow-indigo-600/25',
+      ctaBg: 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white',
       inactiveIcon: 'bg-indigo-50 text-indigo-700 border-indigo-200',
       inactivePill: 'bg-indigo-50 text-indigo-900 border-indigo-200'
     }
   ];
 
   const caughtFlagItems = RED_FLAG_MESSAGES.filter((m) => m.isFlag && foundFlags.includes(m.id));
+  const currentTabObj = gameTabs.find((g) => g.id === (isMobile ? mobileGameOpen : activeGame)) || gameTabs[0];
+
+  /* ===================================================================== */
+  /* MOBILE GAME HUB SCREEN (Clean 3 Launch Cards — Tap to enter game)     */
+  /* ===================================================================== */
+  if (isMobile && mobileGameOpen === null) {
+    return (
+      <div className="space-y-4 animate-view-in">
+        <div className="px-1 space-y-0.5">
+          <h2 className="font-heading text-base font-extrabold text-slate-950">
+            Chọn trò chơi muốn trải nghiệm
+          </h2>
+          <p className="text-xs text-slate-600">
+            Mỗi trò chơi rèn một kỹ năng tự vệ số khác nhau — chạm để vào chơi ngay.
+          </p>
+        </div>
+
+        <div className="space-y-3.5">
+          {gameTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <div
+                key={tab.id}
+                onClick={() => openMobileGame(tab.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') openMobileGame(tab.id);
+                }}
+                className="p-4 rounded-3xl bg-white/95 border border-sky-200 hover:border-sky-400 shadow-card space-y-3.5 active:scale-[0.99] transition cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${tab.inactiveIcon}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                        {tab.num}
+                      </div>
+                      <div className="font-heading font-extrabold text-base text-slate-950 leading-tight truncate">
+                        {tab.title}
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-[10.5px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 ${tab.inactivePill}`}
+                  >
+                    {tab.status}
+                  </span>
+                </div>
+
+                <p className="text-xs text-slate-700 leading-relaxed">{tab.desc}</p>
+
+                <div
+                  className={`w-full py-2.5 px-4 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm ${tab.ctaBg}`}
+                >
+                  <span>{tab.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const displayedGame = isMobile ? mobileGameOpen : activeGame;
+
+  /* Reusable SVG Maze Map & Secret Code block (sidebar on Desktop, collapsible drawer on Mobile) */
+  const renderMazeMapAndCode = () => (
+    <div className="space-y-3.5">
+      <div className="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2">
+        <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">
+          <span>Bản đồ mê cung</span>
+          <span className="text-sky-800">{finalPercent}%</span>
+        </div>
+        <svg viewBox="0 0 500 110" className="w-full h-auto">
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path
+              d="M32 80V15H72M105 28V98H145M178 80V12H218M251 28V98H291M324 80V12H364M397 28V98H437"
+              stroke="#cbd5e1"
+              strokeWidth="4"
+            />
+            <polyline
+              points={MAZE_POINTS.map((p) => p.join(',')).join(' ')}
+              stroke="#94a3b8"
+              strokeWidth="3"
+              strokeDasharray="3 8"
+            />
+            <polyline
+              points={MAZE_POINTS.slice(0, Math.min(openedCount + 1, MAZE_POINTS.length))
+                .map((p) => p.join(','))
+                .join(' ')}
+              stroke="#0284c7"
+              strokeWidth="4"
+            />
+          </g>
+          {MAZE_POINTS.map(([x, y], i) => {
+            const done = i < openedCount;
+            const here = i === doorIdx && !done;
+            return (
+              <g key={i}>
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={here ? 20 : 16}
+                  fill={done ? '#dcfce7' : here ? '#fef3c7' : '#ffffff'}
+                  stroke={done ? '#059669' : here ? '#d97706' : '#94a3b8'}
+                  strokeWidth="3"
+                />
+                <text
+                  x={x}
+                  y={y + 5}
+                  textAnchor="middle"
+                  fontSize="13"
+                  fontWeight="800"
+                  fill={done ? '#047857' : here ? '#b45309' : '#64748b'}
+                >
+                  {done ? '✓' : i + 1}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+        <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-900 uppercase tracking-wide">
+          <KeyRound className="w-3.5 h-3.5 text-amber-700" />
+          <span>Mật thư giải mã ({openedCount}/7)</span>
+        </div>
+        <div className="grid grid-cols-7 lg:grid-cols-4 gap-1.5">
+          {ESCAPE_DOORS.map((d, i) => {
+            const on = i < openedCount;
+            return (
+              <div
+                key={d.door}
+                className={`py-2 px-1 rounded-xl text-center text-[10px] font-extrabold border transition ${
+                  on
+                    ? 'bg-amber-100 border-amber-400 text-amber-950 shadow-sm'
+                    : 'bg-white border-dashed border-amber-300 text-amber-700/70'
+                }`}
+              >
+                {on ? d.code : `#${d.door}`}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="space-y-6 animate-view-in">
+    <div key={isMobile ? `m-${mobileGameOpen}` : `d-${activeGame}`} className="space-y-4 sm:space-y-6 animate-view-in">
       {/* ================================================================= */}
-      {/* REDESIGNED 3 INTERACTIVE GAME SELECTOR CARDS                      */}
+      {/* TOP BAR: Compact Back Bar on Mobile | 3 Horizontal Cards Desktop  */}
       {/* ================================================================= */}
-      <section
-        aria-label="Chọn trò chơi thử thách"
-        className="grid grid-cols-1 md:grid-cols-3 gap-3.5"
-      >
-        {gameTabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeGame === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                triggerHaptic();
-                setActiveGame(tab.id);
-              }}
-              className={`group text-left p-4 sm:p-5 rounded-3xl border transition-all duration-200 flex flex-col justify-between gap-3 ${
-                active
-                  ? `bg-gradient-to-br ${tab.activeGradient} text-white border-transparent shadow-lg -translate-y-0.5`
-                  : 'bg-white/95 hover:bg-white border-sky-200 hover:border-sky-400 text-slate-950 shadow-card hover:-translate-y-0.5'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div
-                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 transition ${
-                    active ? 'bg-white/20 border-white/30 text-white' : tab.inactiveIcon
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
+      {isMobile ? (
+        <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/95 border border-sky-200 shadow-sm">
+          <button
+            type="button"
+            onClick={closeMobileGame}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-xs font-bold transition shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
+            <span>Chọn game</span>
+          </button>
+          <div className="font-heading font-extrabold text-xs text-slate-950 truncate">
+            {currentTabObj.title}
+          </div>
+          <span
+            className={`text-[10.5px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 ${currentTabObj.inactivePill}`}
+          >
+            {currentTabObj.status}
+          </span>
+        </div>
+      ) : (
+        <section
+          aria-label="Chọn trò chơi thử thách"
+          className="grid grid-cols-3 gap-3.5"
+        >
+          {gameTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeGame === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  triggerHaptic();
+                  setActiveGame(tab.id);
+                }}
+                className={`group text-left p-4 sm:p-5 rounded-3xl border transition-all duration-200 flex flex-col justify-between gap-3 ${
+                  active
+                    ? `bg-gradient-to-br ${tab.activeGradient} text-white border-transparent shadow-lg -translate-y-0.5`
+                    : 'bg-white/95 hover:bg-white border-sky-200 hover:border-sky-400 text-slate-950 shadow-card hover:-translate-y-0.5'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div
+                    className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 transition ${
+                      active ? 'bg-white/20 border-white/30 text-white' : tab.inactiveIcon
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span
+                    className={`text-[10.5px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 ${
+                      active ? 'bg-white/20 border-white/30 text-white' : tab.inactivePill
+                    }`}
+                  >
+                    {tab.status}
+                  </span>
                 </div>
-                <span
-                  className={`text-[10.5px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 ${
-                    active ? 'bg-white/20 border-white/30 text-white' : tab.inactivePill
-                  }`}
-                >
-                  {tab.status}
-                </span>
-              </div>
 
-              <div className="space-y-1">
-                <div
-                  className={`text-[10px] font-extrabold uppercase tracking-wider ${
-                    active ? 'text-white/80' : 'text-slate-500'
-                  }`}
-                >
-                  {tab.num}
+                <div className="space-y-1">
+                  <div
+                    className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                      active ? 'text-white/80' : 'text-slate-500'
+                    }`}
+                  >
+                    {tab.num}
+                  </div>
+                  <div className="font-heading font-extrabold text-base sm:text-lg leading-tight">
+                    {tab.title}
+                  </div>
+                  <p
+                    className={`text-xs leading-relaxed ${
+                      active ? 'text-white/90' : 'text-slate-600'
+                    }`}
+                  >
+                    {tab.desc}
+                  </p>
                 </div>
-                <div className="font-heading font-extrabold text-base sm:text-lg leading-tight">
-                  {tab.title}
-                </div>
-                <p
-                  className={`text-xs leading-relaxed ${
-                    active ? 'text-white/90' : 'text-slate-600'
-                  }`}
-                >
-                  {tab.desc}
-                </p>
-              </div>
-            </button>
-          );
-        })}
-      </section>
+              </button>
+            );
+          })}
+        </section>
+      )}
 
       {/* ================================================================= */}
       {/* GAME 1: ESCAPE ROOM (MÊ CUNG 7 CỬA)                               */}
       {/* ================================================================= */}
-      {activeGame === 1 && (
+      {displayedGame === 1 && (
         <section
-          className={`rounded-3xl bg-white/95 border border-sky-300 shadow-soft p-5 sm:p-7 xl:p-8 ${
+          className={`rounded-3xl bg-white/95 border border-sky-300 shadow-soft p-4 sm:p-7 xl:p-8 ${
             shaking ? 'animate-trap ring-4 ring-rose-400/50' : ''
           }`}
         >
           {!started ? (
-            <div className="grid lg:grid-cols-12 gap-7 items-center">
-              {/* Left Intro Story */}
-              <div className="lg:col-span-7 space-y-5">
+            <div className={`grid gap-6 items-center ${isMobile ? 'grid-cols-1' : 'grid-cols-12'}`}>
+              {/* Intro Story */}
+              <div className={`${isMobile ? '' : 'col-span-7'} space-y-4 sm:space-y-5`}>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
                   <Lock className="w-3.5 h-3.5 text-amber-700" />
                   <span>Hồ sơ mật • Digital Escape Room</span>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   <h2 className="font-heading text-2xl sm:text-4xl font-black text-slate-950 tracking-tight leading-tight">
                     Mê Cung Thao Túng{' '}
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-700 to-teal-600">
@@ -403,7 +635,7 @@ export default function GamesView({ onUpdateGameScore }) {
                       triggerHaptic();
                       setStarted(true);
                     }}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-sky-600/25 transition active:scale-[0.98]"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-sky-600/25 transition active:scale-[0.98]"
                   >
                     <Gamepad2 className="w-4 h-4" />
                     <span>Bước vào mê cung</span>
@@ -412,8 +644,8 @@ export default function GamesView({ onUpdateGameScore }) {
                 </div>
               </div>
 
-              {/* Right 4 Clean Rule Cards */}
-              <div className="lg:col-span-5 grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              {/* 4 Clean Rule Cards */}
+              <div className={`${isMobile ? '' : 'col-span-5'} grid grid-cols-1 gap-2.5 sm:gap-3`}>
                 {[
                   {
                     icon: Layers,
@@ -461,124 +693,78 @@ export default function GamesView({ onUpdateGameScore }) {
               </div>
             </div>
           ) : (
-            <div className="grid lg:grid-cols-12 gap-6 items-start">
-              {/* LEFT SIDEBAR HUD: Stats + Maze Map + Secret Code */}
-              <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
-                {/* Stat Tiles */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-center">
-                    <div className="text-[10px] font-bold uppercase text-slate-600">Tiến độ</div>
-                    <div className="font-heading text-lg font-black text-slate-950">
-                      {door.door}/{ESCAPE_DOORS.length}
+            <div className={`grid gap-4 sm:gap-6 items-start ${isMobile ? 'grid-cols-1' : 'grid-cols-12'}`}>
+              {/* MOBILE COMPACT HUD BAR + COLLAPSIBLE MAP | DESKTOP STICKY SIDEBAR HUD */}
+              {isMobile ? (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs">
+                    <div className="flex items-center gap-3 font-extrabold">
+                      <span className="text-slate-950">
+                        Cửa {door.door}/{ESCAPE_DOORS.length}
+                      </span>
+                      <span className="text-teal-800">
+                        Điểm: {energy}/{MAZE_MAX}
+                      </span>
+                      <span className="text-rose-700">Bẫy: {traps}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowMobileMazeMap((v) => !v)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-sky-200 text-[11px] font-bold text-sky-900 shrink-0"
+                    >
+                      <Map className="w-3.5 h-3.5 text-sky-700" />
+                      <span>Bản đồ</span>
+                      {showMobileMazeMap ? (
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
+
+                  {showMobileMazeMap && (
+                    <div className="animate-view-in">{renderMazeMapAndCode()}</div>
+                  )}
+                </div>
+              ) : (
+                <div className="col-span-4 space-y-4 sticky top-20">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+                      <div className="text-[10px] font-bold uppercase text-slate-600">Tiến độ</div>
+                      <div className="font-heading text-lg font-black text-slate-950">
+                        {door.door}/{ESCAPE_DOORS.length}
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-2xl bg-teal-50 border border-teal-200 text-center">
+                      <div className="text-[10px] font-bold uppercase text-teal-800">Năng lượng</div>
+                      <div className="font-heading text-lg font-black text-teal-800">
+                        {energy}/{MAZE_MAX}
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+                      <div className="text-[10px] font-bold uppercase text-rose-700">Dính bẫy</div>
+                      <div className="font-heading text-lg font-black text-rose-700">{traps}</div>
                     </div>
                   </div>
-                  <div className="p-3 rounded-2xl bg-teal-50 border border-teal-200 text-center">
-                    <div className="text-[10px] font-bold uppercase text-teal-800">Năng lượng</div>
-                    <div className="font-heading text-lg font-black text-teal-800">
-                      {energy}/{MAZE_MAX}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-center">
-                    <div className="text-[10px] font-bold uppercase text-rose-700">Dính bẫy</div>
-                    <div className="font-heading text-lg font-black text-rose-700">{traps}</div>
-                  </div>
+                  {renderMazeMapAndCode()}
                 </div>
+              )}
 
-                {/* SVG Maze Map */}
-                <div className="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">
-                    <span>Bản đồ mê cung</span>
-                    <span className="text-sky-800">{finalPercent}%</span>
-                  </div>
-                  <svg viewBox="0 0 500 110" className="w-full h-auto">
-                    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-                      <path
-                        d="M32 80V15H72M105 28V98H145M178 80V12H218M251 28V98H291M324 80V12H364M397 28V98H437"
-                        stroke="#cbd5e1"
-                        strokeWidth="4"
-                      />
-                      <polyline
-                        points={MAZE_POINTS.map((p) => p.join(',')).join(' ')}
-                        stroke="#94a3b8"
-                        strokeWidth="3"
-                        strokeDasharray="3 8"
-                      />
-                      <polyline
-                        points={MAZE_POINTS.slice(0, Math.min(openedCount + 1, MAZE_POINTS.length))
-                          .map((p) => p.join(','))
-                          .join(' ')}
-                        stroke="#0284c7"
-                        strokeWidth="4"
-                      />
-                    </g>
-                    {MAZE_POINTS.map(([x, y], i) => {
-                      const done = i < openedCount;
-                      const here = i === doorIdx && !done;
-                      return (
-                        <g key={i}>
-                          <circle
-                            cx={x}
-                            cy={y}
-                            r={here ? 20 : 16}
-                            fill={done ? '#dcfce7' : here ? '#fef3c7' : '#ffffff'}
-                            stroke={done ? '#059669' : here ? '#d97706' : '#94a3b8'}
-                            strokeWidth="3"
-                          />
-                          <text
-                            x={x}
-                            y={y + 5}
-                            textAnchor="middle"
-                            fontSize="13"
-                            fontWeight="800"
-                            fill={done ? '#047857' : here ? '#b45309' : '#64748b'}
-                          >
-                            {done ? '✓' : i + 1}
-                          </text>
-                        </g>
-                      );
-                    })}
-                  </svg>
-                </div>
-
-                {/* Secret Code Bar */}
-                <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-900 uppercase tracking-wide">
-                    <KeyRound className="w-3.5 h-3.5 text-amber-700" />
-                    <span>Mật thư giải mã ({openedCount}/7)</span>
-                  </div>
-                  <div className="grid grid-cols-7 lg:grid-cols-4 gap-1.5">
-                    {ESCAPE_DOORS.map((d, i) => {
-                      const on = i < openedCount;
-                      return (
-                        <div
-                          key={d.door}
-                          className={`py-2 px-1 rounded-xl text-center text-[10px] font-extrabold border transition ${
-                            on
-                              ? 'bg-amber-100 border-amber-400 text-amber-950 shadow-sm'
-                              : 'bg-white border-dashed border-amber-300 text-amber-700/70'
-                          }`}
-                        >
-                          {on ? d.code : `#${d.door}`}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* RIGHT CHALLENGE ROOM */}
+              {/* CHALLENGE ROOM */}
               <div
                 ref={roomRef}
-                className="lg:col-span-8 bg-sky-50/40 border border-sky-200 rounded-3xl p-5 sm:p-6 space-y-5"
+                className={`${
+                  isMobile ? '' : 'col-span-8'
+                } bg-sky-50/40 border border-sky-200 rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-5`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-sky-200">
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-sky-200">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                    <div className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                       <span>{door.tier}</span>
                       <span>•</span>
                       <span>{door.place}</span>
                     </div>
-                    <h3 className="font-heading font-extrabold text-slate-950 text-lg sm:text-2xl">
+                    <h3 className="font-heading font-extrabold text-slate-950 text-base sm:text-2xl">
                       {door.title}
                     </h3>
                   </div>
@@ -590,7 +776,7 @@ export default function GamesView({ onUpdateGameScore }) {
                         triggerHaptic();
                         setClueUsed(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-bold transition shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-bold transition shrink-0"
                     >
                       <Flashlight className="w-3.5 h-3.5" />
                       <span>Soi manh mối (−1)</span>
@@ -598,14 +784,14 @@ export default function GamesView({ onUpdateGameScore }) {
                   )}
                 </div>
 
-                {/* BLOCK 1: SCENARIO INFO CARD (Clearly distinct from choices) */}
-                <div className="rounded-2xl bg-amber-50/60 border border-amber-200 p-4 sm:p-5 space-y-3.5">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-200/80">
+                {/* BLOCK 1: SCENARIO INFO CARD */}
+                <div className="rounded-2xl bg-amber-50/60 border border-amber-200 p-4 sm:p-5 space-y-3">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-amber-200/80">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
                       <FileText className="w-3.5 h-3.5 text-amber-700" />
                       <span>Thông tin tình huống</span>
                     </span>
-                    <span className="text-[10.5px] font-bold text-amber-900 bg-white border border-amber-200 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-amber-900 bg-white border border-amber-200 px-2.5 py-0.5 rounded-full">
                       Ải 1 • Nhận diện bẫy
                     </span>
                   </div>
@@ -645,7 +831,7 @@ export default function GamesView({ onUpdateGameScore }) {
 
                 {/* BLOCK 2: QUESTION & CHOICES CARD */}
                 <div className="rounded-2xl bg-white border border-sky-200 p-4 sm:p-5 space-y-3.5 shadow-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-sky-100">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-sky-100">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-sky-900">
                       <Target className="w-3.5 h-3.5 text-sky-700" />
                       <span>Quyết định của bạn</span>
@@ -705,9 +891,9 @@ export default function GamesView({ onUpdateGameScore }) {
                   >
                     <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider">
                       {choiceFeedback.ok ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                       ) : (
-                        <AlertTriangle className="w-4 h-4 text-rose-700" />
+                        <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
                       )}
                       <span>{choiceFeedback.title}</span>
                     </div>
@@ -728,7 +914,7 @@ export default function GamesView({ onUpdateGameScore }) {
                     className="p-4 sm:p-5 rounded-2xl bg-white border-2 border-sky-400 shadow-sm space-y-3.5"
                   >
                     <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-900">
-                      <Shield className="w-4 h-4 text-sky-700" />
+                      <Shield className="w-4 h-4 text-sky-700 shrink-0" />
                       <span>Ải 2 • Bật lá chắn: {door.shield.name}</span>
                     </div>
                     <p className="text-xs sm:text-sm font-bold text-slate-950">
@@ -778,7 +964,7 @@ export default function GamesView({ onUpdateGameScore }) {
                       <div className="space-y-3 pt-1">
                         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-400 text-emerald-950 text-xs sm:text-sm space-y-1.5">
                           <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-emerald-800">
-                            <Unlock className="w-4 h-4" />
+                            <Unlock className="w-4 h-4 shrink-0" />
                             <span>Cửa đã mở • Thưởng +{doorBonus} năng lượng</span>
                           </div>
                           <div className="font-bold">Kỹ năng mở khóa: {door.shield.name}</div>
@@ -828,7 +1014,7 @@ export default function GamesView({ onUpdateGameScore }) {
                           <button
                             type="button"
                             onClick={handleNextDoor}
-                            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition"
                           >
                             {isLastDoor && <RotateCcw className="w-4 h-4" />}
                             <span>
@@ -848,33 +1034,78 @@ export default function GamesView({ onUpdateGameScore }) {
       )}
 
       {/* ================================================================= */}
-      {/* GAME 2: RED FLAG DETECTOR (2-COLUMN WIDE WORKSPACE)               */}
+      {/* GAME 2: RED FLAG DETECTOR                                         */}
       {/* ================================================================= */}
-      {activeGame === 2 && (
-        <section className="grid lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Phone Chat Window */}
-          <div className="lg:col-span-7 p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-4">
-            <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-sky-200">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-slate-100 border border-sky-200 flex items-center justify-center shrink-0">
-                  <UserRound className="w-5 h-5 text-slate-700" />
+      {displayedGame === 2 && (
+        <section className={`grid gap-4 sm:gap-6 items-start ${isMobile ? 'grid-cols-1' : 'grid-cols-12'}`}>
+          {/* Mobile live progress + instant feedback ABOVE chat so tapping messages gives immediate visual feedback */}
+          {isMobile && (
+            <div className="p-4 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-extrabold text-slate-950">
+                  Đã bắt <span className="text-rose-700">{foundFlags.length}/5 Cờ đỏ</span>{' '}
+                  <span className="text-slate-500 font-semibold">({foundFlags.length * 20}đ)</span>
                 </div>
-                <div>
-                  <div className="font-heading font-extrabold text-sm text-slate-950">
+                {foundFlags.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetRedFlags}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-[11px] font-bold text-slate-800"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Chơi lại</span>
+                  </button>
+                )}
+              </div>
+              <div className="w-full h-2 rounded-full bg-rose-100 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-rose-600 to-orange-500 rounded-full transition-all duration-300"
+                  style={{ width: `${(foundFlags.length / 5) * 100}%` }}
+                />
+              </div>
+              <div
+                className={`p-3 rounded-2xl border text-xs leading-relaxed ${
+                  flagFeedback.tone === 'emerald'
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                    : flagFeedback.tone === 'amber'
+                      ? 'bg-amber-50 border-amber-400 text-amber-950'
+                      : 'bg-sky-50 border-sky-200 text-slate-900'
+                }`}
+              >
+                <strong>{flagFeedback.title}:</strong> {flagFeedback.body}
+              </div>
+            </div>
+          )}
+
+          {/* Simulated Chat Window */}
+          <div
+            className={`${
+              isMobile ? '' : 'col-span-7'
+            } p-4 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-3.5`}
+          >
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-sky-200">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-2xl bg-slate-100 border border-sky-200 flex items-center justify-center shrink-0">
+                  <UserRound className="w-4 h-4 text-slate-700" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-heading font-extrabold text-xs sm:text-sm text-slate-950 truncate">
                     Người quen lạ (Nick ẩn danh)
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold">
+                  <div className="flex items-center gap-1.5 text-[10.5px] text-emerald-700 font-semibold">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span>Đang hoạt động • Đoạn chat mô phỏng</span>
+                    <span>Chạm vào tin nhắn đáng ngờ</span>
                   </div>
                 </div>
               </div>
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 shrink-0">
-                Chạm tin nhắn để soi
-              </span>
+              {isDesktop && (
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 shrink-0">
+                  Chạm tin nhắn để soi
+                </span>
+              )}
             </div>
 
-            <div className="p-4 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2.5">
+            <div className="p-3 sm:p-4 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2.5">
               {RED_FLAG_MESSAGES.map((m) => {
                 const flagged = m.isFlag && foundFlags.includes(m.id);
                 return (
@@ -882,7 +1113,7 @@ export default function GamesView({ onUpdateGameScore }) {
                     key={m.id}
                     type="button"
                     onClick={() => handleRedFlagClick(m)}
-                    className={`group flex items-start justify-between gap-3 w-full sm:w-[92%] text-left p-3.5 rounded-2xl rounded-tl-sm border text-xs sm:text-sm leading-relaxed transition ${
+                    className={`group flex items-start justify-between gap-2.5 w-full sm:w-[92%] text-left p-3.5 rounded-2xl rounded-tl-sm border text-xs sm:text-sm leading-relaxed transition ${
                       flagged
                         ? 'bg-rose-50 border-rose-500 text-rose-950 font-semibold shadow-sm'
                         : 'bg-white hover:bg-sky-100/70 border-sky-200 hover:border-sky-400 text-slate-900'
@@ -901,69 +1132,91 @@ export default function GamesView({ onUpdateGameScore }) {
             </div>
           </div>
 
-          {/* Right: Live Red Flag Radar & Analysis */}
-          <div className="lg:col-span-5 p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-5 lg:sticky lg:top-20">
-            <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-sky-200">
-              <div>
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
-                  Bảng phân tích Cờ đỏ
+          {/* Desktop Right Radar Panel | Mobile Bottom Caught-Flags Summary */}
+          {isDesktop ? (
+            <div className="col-span-5 p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-5 sticky top-20">
+              <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-sky-200">
+                <div>
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
+                    Bảng phân tích Cờ đỏ
+                  </div>
+                  <div className="font-heading text-2xl font-black text-slate-950">
+                    {foundFlags.length}/5{' '}
+                    <span className="text-xs font-semibold text-slate-600">dấu hiệu đã bắt</span>
+                  </div>
                 </div>
-                <div className="font-heading text-2xl font-black text-slate-950">
-                  {foundFlags.length}/5{' '}
-                  <span className="text-xs font-semibold text-slate-600">dấu hiệu đã bắt</span>
+                {foundFlags.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetRedFlags}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-slate-800 transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Chơi lại</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="w-full h-2.5 rounded-full bg-rose-100 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-rose-600 to-orange-500 rounded-full transition-all duration-300"
+                    style={{ width: `${(foundFlags.length / 5) * 100}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-[11px] text-slate-600 font-semibold">
+                  <span>Điểm kỹ năng: {foundFlags.length * 20}/100</span>
+                  <span>
+                    {foundFlags.length === 5 ? 'Hoàn thành xuất sắc!' : 'Tiếp tục rà soát'}
+                  </span>
                 </div>
               </div>
-              {foundFlags.length > 0 && (
-                <button
-                  type="button"
-                  onClick={resetRedFlags}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-slate-800 transition"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Chơi lại</span>
-                </button>
-              )}
-            </div>
 
-            {/* Progress Bar */}
-            <div className="space-y-1.5">
-              <div className="w-full h-2.5 rounded-full bg-rose-100 overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-rose-600 to-orange-500 rounded-full transition-all duration-300"
-                  style={{ width: `${(foundFlags.length / 5) * 100}%` }}
-                />
+              <div
+                className={`p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed space-y-1 ${
+                  flagFeedback.tone === 'emerald'
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                    : flagFeedback.tone === 'amber'
+                      ? 'bg-amber-50 border-amber-400 text-amber-950'
+                      : 'bg-sky-50 border-sky-300 text-slate-900'
+                }`}
+              >
+                <div className="font-extrabold">{flagFeedback.title}</div>
+                <p>{flagFeedback.body}</p>
               </div>
-              <div className="flex justify-between text-[11px] text-slate-600 font-semibold">
-                <span>Điểm kỹ năng: {foundFlags.length * 20}/100</span>
-                <span>{foundFlags.length === 5 ? 'Hoàn thành xuất sắc!' : 'Tiếp tục rà soát'}</span>
-              </div>
-            </div>
 
-            {/* Live Feedback Box */}
-            <div
-              className={`p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed space-y-1 ${
-                flagFeedback.tone === 'emerald'
-                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
-                  : flagFeedback.tone === 'amber'
-                    ? 'bg-amber-50 border-amber-400 text-amber-950'
-                    : 'bg-sky-50 border-sky-300 text-slate-900'
-              }`}
-            >
-              <div className="font-extrabold">{flagFeedback.title}</div>
-              <p>{flagFeedback.body}</p>
-            </div>
-
-            {/* Caught Flags Checklist */}
-            <div className="space-y-2">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                Thủ đoạn đã bóc trần ({caughtFlagItems.length})
-              </div>
-              {caughtFlagItems.length === 0 ? (
-                <div className="p-3.5 rounded-2xl bg-sky-50/70 border border-dashed border-sky-300 text-xs text-slate-600">
-                  Chưa có cờ đỏ nào được đánh dấu. Hãy bấm vào các tin nhắn có dấu hiệu đáng ngờ bên
-                  trái.
+              <div className="space-y-2">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                  Thủ đoạn đã bóc trần ({caughtFlagItems.length})
                 </div>
-              ) : (
+                {caughtFlagItems.length === 0 ? (
+                  <div className="p-3.5 rounded-2xl bg-sky-50/70 border border-dashed border-sky-300 text-xs text-slate-600">
+                    Chưa có cờ đỏ nào được đánh dấu. Hãy bấm vào các tin nhắn có dấu hiệu đáng ngờ
+                    bên trái.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {caughtFlagItems.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        className="p-3 rounded-xl bg-rose-50/80 border border-rose-200 text-xs text-rose-950 flex items-start gap-2"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                        <div>
+                          <strong>Cờ đỏ {idx + 1}:</strong> {item.reason}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            caughtFlagItems.length > 0 && (
+              <div className="p-4 rounded-3xl bg-white/95 border border-sky-200 shadow-card space-y-2.5">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                  Thủ đoạn đã bóc trần ({caughtFlagItems.length}/5)
+                </div>
                 <div className="space-y-2">
                   {caughtFlagItems.map((item, idx) => (
                     <div
@@ -977,20 +1230,20 @@ export default function GamesView({ onUpdateGameScore }) {
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
+            )
+          )}
         </section>
       )}
 
       {/* ================================================================= */}
-      {/* GAME 3: CHOOSE YOUR SAFE ACTION (2-COLUMN WIDE WORKSPACE)         */}
+      {/* GAME 3: CHOOSE YOUR SAFE ACTION                                   */}
       {/* ================================================================= */}
-      {activeGame === 3 && (
-        <section className="grid lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Scenario Card + Outcome Analysis */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-4">
+      {displayedGame === 3 && (
+        <section className={`grid gap-4 sm:gap-6 items-start ${isMobile ? 'grid-cols-1' : 'grid-cols-12'}`}>
+          {/* Scenario Card */}
+          <div className={`${isMobile ? '' : 'col-span-5'} space-y-4`}>
+            <div className="p-4 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-800 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">
                   <MessageSquareWarning className="w-3.5 h-3.5" />
@@ -999,11 +1252,11 @@ export default function GamesView({ onUpdateGameScore }) {
                 <span className="text-[11px] font-bold text-slate-600">4 nhánh quyết định</span>
               </div>
 
-              <h2 className="font-heading text-lg sm:text-xl font-extrabold text-slate-950">
+              <h2 className="font-heading text-base sm:text-xl font-extrabold text-slate-950">
                 Kẻ lạ quen qua game gạ gặp mặt tặng quà
               </h2>
 
-              <div className="rounded-2xl bg-indigo-50/60 border border-indigo-200 p-4 space-y-2.5">
+              <div className="rounded-2xl bg-indigo-50/60 border border-indigo-200 p-3.5 sm:p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-indigo-200/80 text-[11px]">
                   <span className="inline-flex items-center gap-1.5 font-bold text-indigo-900">
                     <MessageSquareQuote className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
@@ -1024,12 +1277,13 @@ export default function GamesView({ onUpdateGameScore }) {
               </div>
 
               <p className="text-xs text-slate-700">
-                Chọn 1 trong 4 hướng xử lý ở cột bên phải để xem hệ quả và điểm đánh giá phản xạ an
-                toàn.
+                {isMobile
+                  ? 'Chọn 1 trong 4 hướng xử lý bên dưới để xem hệ quả và điểm phản xạ an toàn.'
+                  : 'Chọn 1 trong 4 hướng xử lý ở cột bên phải để xem hệ quả và điểm đánh giá phản xạ an toàn.'}
               </p>
             </div>
 
-            {selectedAction && (
+            {isDesktop && selectedAction && (
               <div
                 className={`p-5 rounded-3xl border-2 text-xs sm:text-sm leading-relaxed space-y-2 shadow-card animate-view-in ${
                   selectedAction.resultTone === 'emerald'
@@ -1054,8 +1308,8 @@ export default function GamesView({ onUpdateGameScore }) {
             )}
           </div>
 
-          {/* Right: 4 Crisp Choice Branch Cards */}
-          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-3.5">
+          {/* 4 Choice Branch Cards */}
+          <div className={`${isMobile ? '' : 'col-span-7'} grid sm:grid-cols-2 gap-3`}>
             {SAFE_ACTION_BRANCHES.map((b) => {
               const active = selectedAction?.key === b.key;
               const badgeCls =
@@ -1071,13 +1325,13 @@ export default function GamesView({ onUpdateGameScore }) {
                   key={b.key}
                   type="button"
                   onClick={() => handleSafeAction(b)}
-                  className={`p-5 rounded-3xl border text-left space-y-3 transition-all flex flex-col justify-between ${
+                  className={`p-4 sm:p-5 rounded-3xl border text-left space-y-2.5 transition-all flex flex-col justify-between ${
                     active
-                      ? 'bg-white border-indigo-600 ring-2 ring-indigo-300 shadow-soft -translate-y-0.5'
-                      : 'bg-white/95 hover:bg-white border-sky-200 hover:border-indigo-400 shadow-card hover:-translate-y-0.5'
+                      ? 'bg-white border-indigo-600 ring-2 ring-indigo-300 shadow-soft'
+                      : 'bg-white/95 hover:bg-white border-sky-200 hover:border-indigo-400 shadow-card'
                   }`}
                 >
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`w-8 h-8 rounded-xl border font-heading font-black text-xs flex items-center justify-center ${badgeCls}`}
@@ -1100,6 +1354,32 @@ export default function GamesView({ onUpdateGameScore }) {
               );
             })}
           </div>
+
+          {/* Mobile Result Analysis appears cleanly below choices and auto-scrolls into view */}
+          {isMobile && selectedAction && (
+            <div
+              ref={actionResultRef}
+              className={`p-4 rounded-3xl border-2 text-xs leading-relaxed space-y-2 shadow-card animate-view-in ${
+                selectedAction.resultTone === 'emerald'
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                  : selectedAction.resultTone === 'sky'
+                    ? 'bg-sky-50 border-sky-400 text-sky-950'
+                    : selectedAction.resultTone === 'amber'
+                      ? 'bg-amber-50 border-amber-400 text-amber-950'
+                      : 'bg-rose-50 border-rose-400 text-rose-950'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-heading font-extrabold text-sm">
+                  {selectedAction.resultTitle}
+                </div>
+                <span className="font-mono font-black text-xs px-2.5 py-1 rounded-full bg-white/80 border border-current shrink-0">
+                  {selectedAction.score} điểm
+                </span>
+              </div>
+              <p>{selectedAction.resultBody}</p>
+            </div>
+          )}
         </section>
       )}
     </div>
