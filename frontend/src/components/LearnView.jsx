@@ -1,15 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, CheckCircle2, Volume2, Square, X, ArrowRight, Library } from 'lucide-react';
+import {
+  CheckCircle2,
+  Volume2,
+  Square,
+  ArrowLeft,
+  ArrowRight,
+  Library,
+  ShieldCheck,
+  Lock,
+  AlertTriangle,
+  Lightbulb,
+  Clock,
+  Target
+} from 'lucide-react';
 import { LEARN_TOPICS } from '../data/learnTopics';
 import { triggerHaptic } from '../utils/storage';
 
 const ACCENT_MAP = {
-  teal: 'bg-teal-100 text-teal-900 border-teal-300',
-  sky: 'bg-sky-100 text-sky-900 border-sky-300',
-  purple: 'bg-purple-100 text-purple-900 border-purple-300',
-  amber: 'bg-amber-100 text-amber-900 border-amber-300',
-  rose: 'bg-rose-100 text-rose-900 border-rose-300',
-  emerald: 'bg-emerald-100 text-emerald-900 border-emerald-300'
+  teal: 'bg-teal-50 text-teal-900 border-teal-300',
+  sky: 'bg-sky-50 text-sky-900 border-sky-300',
+  purple: 'bg-purple-50 text-purple-900 border-purple-300',
+  amber: 'bg-amber-50 text-amber-900 border-amber-300',
+  rose: 'bg-rose-50 text-rose-900 border-rose-300',
+  emerald: 'bg-emerald-50 text-emerald-900 border-emerald-300'
 };
 
 export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpenScenarios }) {
@@ -33,12 +46,15 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
     stopSpeech();
     setActiveTopic(topic);
     setSelectedOpt(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const closeTopic = () => {
+    triggerHaptic();
     stopSpeech();
     setActiveTopic(null);
     setSelectedOpt(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleSpeak = () => {
@@ -93,9 +109,285 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
     }
   };
 
+  const goPrevTopic = () => {
+    if (!activeTopic) return;
+    const prev = LEARN_TOPICS.find((t) => t.id === activeTopic.id - 1);
+    if (prev) openTopic(prev);
+  };
+
+  /* ===================================================================== */
+  /* FULL-WIDTH 2-COLUMN LESSON STUDIO (replaces cramped modal popup)      */
+  /* ===================================================================== */
+  if (activeTopic) {
+    const isTopicDone = learnDone.includes(activeTopic.id);
+    const unlocked = Boolean(selectedOpt?.correct) || isTopicDone;
+
+    return (
+      <div className="space-y-5 animate-view-in">
+        {/* Top Lesson Control & Topic Switcher Bar */}
+        <section className="p-4 sm:p-5 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={closeTopic}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-xs font-bold transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
+                <span>Tất cả 6 chuyên đề</span>
+              </button>
+              <span
+                className={`text-[11px] font-extrabold px-2.5 py-1 rounded-xl border ${
+                  ACCENT_MAP[activeTopic.accent] || ACCENT_MAP.sky
+                }`}
+              >
+                {activeTopic.badge}
+              </span>
+              {isTopicDone && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Đã hoàn thành</span>
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleSpeak}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition ${
+                speaking
+                  ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-700 shadow-sm'
+                  : 'bg-sky-50 hover:bg-sky-100 text-sky-950 border-sky-300'
+              }`}
+            >
+              {speaking ? <Square className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              <span>{speaking ? 'Dừng đọc' : 'Nghe chuyên đề'}</span>
+            </button>
+          </div>
+
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pt-3 border-t border-sky-200">
+            <h2 className="font-heading text-xl sm:text-2xl font-black text-slate-950 leading-snug">
+              {activeTopic.title}
+            </h2>
+
+            {/* Quick 6-Topic Stepper */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 shrink-0">
+              {LEARN_TOPICS.map((t) => {
+                const isCurrent = t.id === activeTopic.id;
+                const done = learnDone.includes(t.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => openTopic(t)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition whitespace-nowrap flex items-center gap-1 ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white border-transparent shadow-sm'
+                        : done
+                          ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-300'
+                          : 'bg-sky-50/70 hover:bg-sky-100 text-slate-800 border-sky-200'
+                    }`}
+                  >
+                    {done && !isCurrent && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+                    <span>CĐ {t.id}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Main 2-Column Full-Width Split Workspace */}
+        <section className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT COLUMN: Roleplay Scene + Key Takeaway / Unlocked Secret */}
+          <div className="lg:col-span-6 space-y-5">
+            {/* Roleplay Scene Card */}
+            <article className="p-5 sm:p-6 rounded-3xl bg-white/95 border border-rose-200 shadow-card space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-rose-100">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>{activeTopic.sceneTime.replace(/^[^\p{L}\p{N}]+\s*/u, '')}</span>
+                </span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  Bối cảnh nhập vai
+                </span>
+              </div>
+
+              <p className="text-sm text-slate-800 leading-relaxed">{activeTopic.sceneIntro}</p>
+
+              <div className="space-y-2.5">
+                {activeTopic.sceneMessages.map((msg, i) => (
+                  <div
+                    key={i}
+                    className="p-4 rounded-2xl rounded-tl-sm bg-rose-50/70 border-l-4 border-rose-500 text-sm text-slate-950 italic leading-relaxed shadow-sm"
+                  >
+                    “{msg}”
+                  </div>
+                ))}
+              </div>
+
+              {activeTopic.sceneOutro && (
+                <p className="text-sm font-bold text-slate-950 pt-1 leading-relaxed">
+                  {activeTopic.sceneOutro}
+                </p>
+              )}
+            </article>
+
+            {/* Unlocked Defense Playbook OR Locked Hint */}
+            {unlocked ? (
+              <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-emerald-50 via-teal-50 to-white border-2 border-emerald-400 shadow-card space-y-3 animate-view-in">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                  <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                  <span>Bí kíp phòng vệ đã mở khóa</span>
+                </div>
+                <h3 className="font-heading text-base sm:text-lg font-black text-slate-950">
+                  {activeTopic.revealTitle.replace(/^[^\p{L}\p{N}]+\s*/u, '')}
+                </h3>
+                <div className="space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  {activeTopic.revealLines.map((line, i) => (
+                    <div
+                      key={i}
+                      className="p-3 rounded-2xl bg-white/90 border border-emerald-200 flex items-start gap-2.5"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{line}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="p-5 rounded-3xl bg-sky-50/90 border border-sky-200 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-sky-900">
+                  <Lightbulb className="w-4 h-4 text-amber-600" />
+                  <span>Gợi ý ghi nhớ nhanh</span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                  {activeTopic.tipText}
+                </p>
+                <div className="pt-2 border-t border-sky-200 flex items-center gap-2 text-[11px] text-slate-600 font-semibold">
+                  <Lock className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+                  <span>
+                    Trả lời đúng thử thách phản xạ ở cột bên phải để mở khóa trọn bộ bí kíp phòng vệ
+                    và ghi nhận hoàn thành chuyên đề.
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT COLUMN: Interactive Reflection Quiz + Feedback + Next Controls */}
+          <div className="lg:col-span-6 p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-sky-200">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-900">
+                <Target className="w-4 h-4 text-sky-700" />
+                <span>Thử thách phản xạ</span>
+              </div>
+              <span className="text-[11px] font-bold text-slate-600 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full">
+                Chọn 1 đáp án đúng nhất
+              </span>
+            </div>
+
+            <h3 className="font-heading text-base sm:text-lg font-extrabold text-slate-950 leading-snug">
+              {activeTopic.question}
+            </h3>
+
+            <div className="space-y-2.5">
+              {activeTopic.options.map((opt) => {
+                const isChosen = selectedOpt?.key === opt.key;
+                const cls = isChosen
+                  ? opt.correct
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200'
+                    : 'bg-rose-50 border-rose-500 text-rose-950 ring-2 ring-rose-200'
+                  : 'bg-sky-50/50 hover:bg-sky-50 border-sky-200 hover:border-sky-400 text-slate-900';
+                const badgeCls = isChosen
+                  ? opt.correct
+                    ? 'bg-emerald-600 text-white border-emerald-700'
+                    : 'bg-rose-600 text-white border-rose-700'
+                  : 'bg-white text-sky-900 border-sky-300';
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => handleChooseOption(opt)}
+                    className={`flex items-start gap-3 w-full text-left p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed transition ${cls}`}
+                  >
+                    <span
+                      className={`w-7 h-7 rounded-xl border font-heading font-black text-xs flex items-center justify-center shrink-0 ${badgeCls}`}
+                    >
+                      {opt.key}
+                    </span>
+                    <span className="font-medium">{opt.text}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedOpt && (
+              <div
+                className={`p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed space-y-2 animate-view-in ${
+                  selectedOpt.correct
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                    : 'bg-rose-50 border-rose-400 text-rose-950'
+                }`}
+              >
+                <div className="flex items-start gap-2 font-bold">
+                  {selectedOpt.correct ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+                  )}
+                  <span>{selectedOpt.feedback}</span>
+                </div>
+                {selectedOpt.correct ? (
+                  <div className="text-xs font-bold text-emerald-800 pl-6">
+                    Đã ghi nhận hoàn thành Chuyên đề {activeTopic.id} vào Tiến trình cá nhân!
+                  </div>
+                ) : (
+                  <div className="text-xs text-rose-800 pl-6">
+                    Hãy đọc lại tình huống bên trái và thử chọn phương án an toàn hơn nhé.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Bottom Navigation Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-sky-200">
+              <button
+                type="button"
+                onClick={activeTopic.id > 1 ? goPrevTopic : closeTopic}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-900 font-bold text-xs transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{activeTopic.id > 1 ? `Chuyên đề ${activeTopic.id - 1}` : 'Danh sách'}</span>
+              </button>
+
+              {unlocked && (
+                <button
+                  type="button"
+                  onClick={goNextTopic}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white font-extrabold text-xs shadow-md transition"
+                >
+                  <span>
+                    {activeTopic.id < 6
+                      ? `Sang Chuyên đề ${activeTopic.id + 1}`
+                      : 'Hoàn tất 6/6 • Chơi Thử thách số'}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  /* ===================================================================== */
+  /* 6 MODULES OVERVIEW GRID                                               */
+  /* ===================================================================== */
   return (
     <div className="space-y-5 animate-view-in">
-      {/* Compact mobile progress & scenarios shortcut (Desktop already shows these in Sticky Top Bar) */}
+      {/* Compact mobile progress & scenarios shortcut */}
       <div className="lg:hidden flex items-center justify-between gap-2">
         <div className="px-3 py-1.5 rounded-xl bg-white/95 border border-sky-200 text-xs text-slate-800">
           Tiến độ:{' '}
@@ -118,9 +410,9 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
           return (
             <div
               key={topic.id}
-              className={`p-5 rounded-3xl bg-white/95 border shadow-card flex flex-col justify-between gap-4 transition ${
+              className={`p-5 rounded-3xl bg-white/95 border shadow-card flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${
                 isDone
-                  ? 'border-emerald-400 ring-2 ring-emerald-400/30'
+                  ? 'border-emerald-400 ring-2 ring-emerald-400/25'
                   : 'border-sky-200 hover:border-sky-400'
               }`}
             >
@@ -149,8 +441,7 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
                 <p className="text-xs text-slate-700 leading-relaxed">{topic.summary}</p>
 
                 <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-[11px] text-slate-800 leading-relaxed">
-                  {topic.tipIcon} <strong className="text-slate-950">Ghi nhớ:</strong>{' '}
-                  {topic.tipText}
+                  <strong className="text-slate-950">Ghi nhớ:</strong> {topic.tipText}
                 </div>
               </div>
 
@@ -160,7 +451,7 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
                 className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   isDone
                     ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                    : 'bg-sky-600 hover:bg-sky-700 text-white shadow-sm'
+                    : 'bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white shadow-sm'
                 }`}
               >
                 <span>{isDone ? 'Xem lại bài học' : 'Mở bài học & Kiểm tra'}</span>
@@ -170,149 +461,6 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
           );
         })}
       </div>
-
-      {/* Interactive Lesson Modal */}
-      {activeTopic && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
-          onClick={closeTopic}
-        >
-          <div
-            className="bg-white border border-sky-300 rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto animate-view-in"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-sky-200">
-              <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300">
-                  {activeTopic.badge}
-                </span>
-                <h3 className="font-heading font-extrabold text-slate-950 text-base sm:text-lg mt-1.5 leading-snug">
-                  {activeTopic.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={closeTopic}
-                className="p-1.5 rounded-lg text-slate-600 hover:bg-sky-100 hover:text-slate-950 transition"
-                aria-label="Đóng"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleSpeak}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-300 text-xs font-bold transition"
-            >
-              {speaking ? <Square className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-              <span>{speaking ? 'Dừng nghe' : 'Nghe chuyên đề'}</span>
-            </button>
-
-            {/* Scene card */}
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2.5 text-xs sm:text-sm text-slate-900 leading-relaxed">
-              <div className="text-[11px] font-extrabold uppercase text-rose-800">
-                {activeTopic.sceneTime}
-              </div>
-              <p>{activeTopic.sceneIntro}</p>
-              {activeTopic.sceneMessages.map((msg, i) => (
-                <div
-                  key={i}
-                  className="p-3 rounded-xl bg-white border border-rose-200 italic text-slate-950 shadow-sm"
-                >
-                  💬 {msg}
-                </div>
-              ))}
-              {activeTopic.sceneOutro && <p className="font-medium">{activeTopic.sceneOutro}</p>}
-            </div>
-
-            {/* Quiz */}
-            <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-3">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-extrabold text-sky-900 uppercase">
-                  🎯 Thử thách phản xạ hoàn thành chuyên đề
-                </span>
-                <span className="text-slate-600">Chọn 1 đáp án đúng nhất</span>
-              </div>
-              <p className="text-xs sm:text-sm font-bold text-slate-950">{activeTopic.question}</p>
-
-              <div className="space-y-2">
-                {activeTopic.options.map((opt) => {
-                  const isChosen = selectedOpt?.key === opt.key;
-                  const cls = isChosen
-                    ? opt.correct
-                      ? 'bg-emerald-100 border-emerald-500 text-emerald-950'
-                      : 'bg-rose-100 border-rose-500 text-rose-950'
-                    : 'bg-white hover:bg-sky-100/70 border-sky-200 text-slate-900';
-                  return (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      onClick={() => handleChooseOption(opt)}
-                      className={`w-full text-left p-3 rounded-xl border text-xs leading-relaxed transition ${cls}`}
-                    >
-                      <strong className="text-sky-900 mr-1.5">{opt.key}.</strong>
-                      {opt.text}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selectedOpt && (
-                <div
-                  className={`p-3.5 rounded-xl border text-xs leading-relaxed space-y-2 ${
-                    selectedOpt.correct
-                      ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
-                      : 'bg-rose-50 border-rose-400 text-rose-950'
-                  }`}
-                >
-                  <div className="font-bold">{selectedOpt.feedback}</div>
-                  {selectedOpt.correct ? (
-                    <>
-                      <div className="p-3 rounded-xl bg-white border border-teal-300 text-slate-900 space-y-1">
-                        <div className="font-extrabold text-teal-800">{activeTopic.revealTitle}</div>
-                        {activeTopic.revealLines.map((line, i) => (
-                          <p key={i} className="text-xs leading-relaxed">
-                            {line}
-                          </p>
-                        ))}
-                      </div>
-                      <div className="text-[11px] font-bold text-emerald-800">
-                        ✓ Đã ghi nhận hoàn thành Chuyên đề {activeTopic.id} vào Safe Track!
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-[11px] text-rose-800">
-                      👉 Em hãy thử chọn lại phương án an toàn chuẩn xác nhất nhé!
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={closeTopic}
-                className="flex-1 py-2.5 bg-sky-100 hover:bg-sky-200 text-slate-950 font-bold text-xs rounded-xl border border-sky-300 transition"
-              >
-                Đóng bài học
-              </button>
-              {selectedOpt?.correct && (
-                <button
-                  type="button"
-                  onClick={goNextTopic}
-                  className="flex-1 py-2.5 bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white font-extrabold text-xs rounded-xl shadow transition"
-                >
-                  {activeTopic.id < 6
-                    ? `Sang Chuyên đề ${activeTopic.id + 1} →`
-                    : '🎉 Hoàn tất 6/6 • Chơi Game →'}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
