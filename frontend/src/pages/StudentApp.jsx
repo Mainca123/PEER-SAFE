@@ -216,19 +216,13 @@ export default function StudentApp({ onNavigate }) {
                   onClick={() => selectTab(t.id)}
                   className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-bold transition ${
                     isActive
-                      ? t.urgent
-                        ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/25'
-                        : 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-600/20'
+                      ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-600/20'
                       : 'text-slate-800 hover:bg-sky-100/80 hover:text-slate-950'
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      isActive
-                        ? 'text-white'
-                        : t.urgent
-                          ? 'text-rose-600'
-                          : 'text-sky-700'
+                      isActive ? 'text-white' : 'text-sky-700'
                     }`}
                   />
                   <span className="truncate">{t.label}</span>
@@ -436,12 +430,8 @@ export default function StudentApp({ onNavigate }) {
                   onClick={() => selectTab(t.id)}
                   className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition min-h-[48px] ${
                     isActive
-                      ? t.urgent
-                        ? 'bg-rose-600 text-white shadow-sm'
-                        : 'bg-sky-100 text-sky-900 font-extrabold'
-                      : t.urgent
-                        ? 'text-rose-700 font-bold'
-                        : 'text-slate-700 font-semibold hover:bg-sky-50'
+                      ? 'bg-sky-100 text-sky-900 font-extrabold'
+                      : 'text-slate-700 font-semibold hover:bg-sky-50'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
