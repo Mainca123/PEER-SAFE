@@ -18,7 +18,9 @@ import {
   UserRound,
   Trophy,
   KeyRound,
-  MessageSquareQuote
+  MessageSquareQuote,
+  FileText,
+  Target
 } from 'lucide-react';
 import {
   ESCAPE_DOORS,
@@ -89,6 +91,13 @@ export default function GamesView({ onUpdateGameScore }) {
   const door = ESCAPE_DOORS[doorIdx];
   const openedCount = doorSolved ? doorIdx + 1 : doorIdx;
   const isLastDoor = doorIdx === ESCAPE_DOORS.length - 1;
+  const storyLines = door.story.split('\n').filter(Boolean);
+  const hasTrailingQuestion =
+    storyLines.length > 1 && !storyLines[storyLines.length - 1].startsWith('💬');
+  const scenarioLines = hasTrailingQuestion ? storyLines.slice(0, -1) : storyLines;
+  const doorQuestion = hasTrailingQuestion
+    ? storyLines[storyLines.length - 1]
+    : 'Em sẽ xử lý tình huống này như thế nào?';
 
   const handleEscapeChoice = (c) => {
     if (choiceDone || deadKeys.includes(c.key)) return;
@@ -560,7 +569,7 @@ export default function GamesView({ onUpdateGameScore }) {
               {/* RIGHT CHALLENGE ROOM */}
               <div
                 ref={roomRef}
-                className="lg:col-span-8 bg-sky-50/50 border border-sky-200 rounded-3xl p-5 sm:p-6 space-y-5"
+                className="lg:col-span-8 bg-sky-50/40 border border-sky-200 rounded-3xl p-5 sm:p-6 space-y-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-sky-200">
                   <div className="space-y-1">
@@ -589,69 +598,100 @@ export default function GamesView({ onUpdateGameScore }) {
                   )}
                 </div>
 
-                {/* Story & Messages */}
-                <div className="space-y-2.5 text-xs sm:text-sm text-slate-900 leading-relaxed">
-                  {door.story
-                    .split('\n')
-                    .filter(Boolean)
-                    .map((line, i) =>
+                {/* BLOCK 1: SCENARIO INFO CARD (Clearly distinct from choices) */}
+                <div className="rounded-2xl bg-amber-50/60 border border-amber-200 p-4 sm:p-5 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-200/80">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+                      <FileText className="w-3.5 h-3.5 text-amber-700" />
+                      <span>Thông tin tình huống</span>
+                    </span>
+                    <span className="text-[10.5px] font-bold text-amber-900 bg-white border border-amber-200 px-2.5 py-0.5 rounded-full">
+                      Ải 1 • Nhận diện bẫy
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm text-slate-900 leading-relaxed">
+                    {scenarioLines.map((line, i) =>
                       line.startsWith('💬') ? (
                         <div
                           key={i}
-                          className="p-3.5 rounded-2xl rounded-tl-sm bg-white border border-sky-200 font-medium text-slate-950 shadow-sm"
+                          className="rounded-xl bg-white border border-rose-200 p-3.5 space-y-1.5 shadow-sm"
                         >
-                          {line.replace(/^💬\s*/, '')}
+                          <div className="flex items-center gap-1.5 text-[11px] font-bold text-rose-700">
+                            <MessageSquareQuote className="w-3.5 h-3.5 shrink-0" />
+                            <span>Tin nhắn / Lời nói nhận được</span>
+                          </div>
+                          <p className="text-xs sm:text-sm font-semibold text-slate-950 leading-relaxed">
+                            {line.replace(/^💬\s*/, '')}
+                          </p>
                         </div>
                       ) : (
-                        <p key={i} className="text-slate-800">
+                        <p key={i} className="text-slate-900 font-medium">
                           {line}
                         </p>
                       )
                     )}
+                  </div>
+
+                  {clueUsed && (
+                    <div className="p-3.5 rounded-xl bg-amber-100/80 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
+                      <Flashlight className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>Manh mối đèn pin:</strong> {door.clue}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {clueUsed && (
-                  <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
-                    <Flashlight className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                    <div>
-                      <strong>Manh mối đèn pin:</strong> {door.clue}
-                    </div>
+                {/* BLOCK 2: QUESTION & CHOICES CARD */}
+                <div className="rounded-2xl bg-white border border-sky-200 p-4 sm:p-5 space-y-3.5 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-sky-100">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-sky-900">
+                      <Target className="w-3.5 h-3.5 text-sky-700" />
+                      <span>Quyết định của bạn</span>
+                    </span>
+                    <span className="text-[10.5px] font-semibold text-slate-600">
+                      Chọn 1 phương án đúng nhất
+                    </span>
                   </div>
-                )}
 
-                {/* Stage 1 Choices */}
-                <div className="grid gap-2.5">
-                  {door.choices.map((c) => {
-                    const isDead = deadKeys.includes(c.key);
-                    const isOpen = choiceDone && c.correct;
-                    const cls = isOpen
-                      ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200'
-                      : isDead
-                        ? 'bg-rose-50 border-rose-300 text-rose-900 opacity-75'
-                        : 'bg-white hover:bg-sky-50 border-sky-200 hover:border-sky-500 text-slate-950 shadow-sm';
-                    return (
-                      <button
-                        key={c.key}
-                        type="button"
-                        disabled={choiceDone || isDead}
-                        onClick={() => handleEscapeChoice(c)}
-                        className={`flex items-start gap-3 w-full text-left p-3.5 sm:p-4 rounded-2xl border text-xs sm:text-sm transition ${cls}`}
-                      >
-                        <span
-                          className={`w-7 h-7 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 border ${
-                            isOpen
-                              ? 'bg-emerald-600 text-white border-emerald-700'
-                              : isDead
-                                ? 'bg-rose-100 text-rose-800 border-rose-300'
-                                : 'bg-sky-50 text-sky-900 border-sky-300'
-                          }`}
+                  <p className="font-heading text-sm sm:text-base font-extrabold text-slate-950 leading-snug">
+                    {doorQuestion}
+                  </p>
+
+                  <div className="grid gap-2.5">
+                    {door.choices.map((c) => {
+                      const isDead = deadKeys.includes(c.key);
+                      const isOpen = choiceDone && c.correct;
+                      const cls = isOpen
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200'
+                        : isDead
+                          ? 'bg-rose-50 border-rose-300 text-rose-900 opacity-75'
+                          : 'bg-sky-50/55 hover:bg-sky-100/75 border-sky-200 hover:border-sky-500 text-slate-950';
+                      return (
+                        <button
+                          key={c.key}
+                          type="button"
+                          disabled={choiceDone || isDead}
+                          onClick={() => handleEscapeChoice(c)}
+                          className={`flex items-start gap-3 w-full text-left p-3.5 sm:p-4 rounded-2xl border text-xs sm:text-sm transition ${cls}`}
                         >
-                          {c.key}
-                        </span>
-                        <span className="leading-relaxed font-medium">{c.text}</span>
-                      </button>
-                    );
-                  })}
+                          <span
+                            className={`w-7 h-7 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 border ${
+                              isOpen
+                                ? 'bg-emerald-600 text-white border-emerald-700'
+                                : isDead
+                                  ? 'bg-rose-100 text-rose-800 border-rose-300'
+                                  : 'bg-white text-sky-900 border-sky-300'
+                            }`}
+                          >
+                            {c.key}
+                          </span>
+                          <span className="leading-relaxed font-medium">{c.text}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Choice Feedback */}
