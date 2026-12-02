@@ -182,12 +182,12 @@
 
         <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
           <div class="flex items-center justify-between text-xs text-slate-400">
-            <span>Mẫu thực nghiệm (TN &amp; ĐC)</span>
+            <span>Học sinh tham gia học tập</span>
             <span class="text-lg">👥</span>
           </div>
-          <div class="text-2xl md:text-3xl font-black text-sky-400">60 <span class="text-xs font-normal text-slate-400">HS lớp 10</span></div>
+          <div class="text-2xl md:text-3xl font-black text-sky-400"><span id="statStudentsCount">0</span> <span class="text-xs font-normal text-slate-400">học sinh</span></div>
           <div class="text-[11px] text-slate-400">
-            30 TN (10A) &bull; 30 ĐC (10B)
+            <span id="statCompletedCount" class="text-emerald-400 font-bold">0</span> em hoàn thành 6/6 chuyên đề
           </div>
         </div>
 
@@ -225,13 +225,14 @@
           <span>📈 Thống Kê Dữ Liệu NCKH</span>
         </button>
         <button id="tabBtn3" onclick="switchAdminTab(3)" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap">
-          <span>📚 Quản Lý 6 Chuyên Đề &amp; SAFE AI</span>
+          <span>📚 Quản Lý Học Liệu &amp; SAFE AI</span>
         </button>
         <button id="tabBtn4" onclick="switchAdminTab(4)" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap">
-          <span>🤝 Danh Sách 6 Đại Sứ SafePeer</span>
+          <span>🤝 Mạng Lưới Đại Sứ SafePeer</span>
         </button>
         <button id="tabBtn5" onclick="switchAdminTab(5)" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap">
           <span>📋 Nhật Ký Web &amp; Tiến Độ Học Sinh</span>
+          <span id="tabBadgeProgress" class="px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px]">0</span>
         </button>
       </div>
 
@@ -412,10 +413,10 @@
         <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-800">
             <div>
-              <h3 class="font-bold text-white text-sm">Mạng Lưới 6 Đại Sứ SafePeer Nòng Cốt (Nhóm Thực Nghiệm Lớp 10A)</h3>
-              <p class="text-xs text-slate-400">Tập huấn Tuần 1 (06/10–11/10/2026) – Chốt chặn đồng đẳng phát hiện nguy cơ sớm</p>
+              <h3 class="font-bold text-white text-sm">Mạng Lưới Đại Sứ SafePeer Nòng Cốt</h3>
+              <p class="text-xs text-slate-400">Chốt chặn đồng đẳng phát hiện nguy cơ sớm và sơ cứu cảm xúc tại trường</p>
             </div>
-            <span class="text-xs bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2.5 py-1 rounded-lg font-bold">6/30 HS Lớp 10A</span>
+            <span class="text-xs bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2.5 py-1 rounded-lg font-bold">Mạng lưới nòng cốt</span>
           </div>
 
           <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
@@ -466,8 +467,8 @@
           <div class="lg:col-span-7 p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
               <div>
-                <h3 class="font-bold text-white text-sm">📊 Bảng Theo Dõi Tiến Độ Học Tập Số (<span id="progressTotalCount">0</span> HS)</h3>
-                <p class="text-[11px] text-slate-400">Đồng bộ thời gian thực qua Mã nghiên cứu (Research ID) từ mục Safe Track</p>
+                <h3 class="font-bold text-white text-sm">📊 Bảng Theo Dõi Tiến Độ Học Tập Số (<span id="progressTotalCount">0</span> học sinh)</h3>
+                <p class="text-[11px] text-slate-400">Đồng bộ thời gian thực qua Mã học sinh ẩn danh (HS-XXXX) từ mục Tiến trình</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button onclick="exportProgressCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
@@ -530,6 +531,7 @@
         headerControls.classList.remove('hidden');
         headerControls.classList.add('flex');
         loadAllReports();
+        loadProgressAndLogs();
       } else {
         loginView.classList.remove('hidden');
         dashView.classList.add('hidden');
@@ -832,8 +834,15 @@
 
       if (progBox) {
         const pKeys = Object.keys(progressMap);
+        const completedCount = pKeys.filter(k => Array.isArray(progressMap[k].modulesDone) && progressMap[k].modulesDone.length >= 6).length;
         const countEl = document.getElementById('progressTotalCount');
+        const statStdEl = document.getElementById('statStudentsCount');
+        const statDoneEl = document.getElementById('statCompletedCount');
+        const tabBadgeProg = document.getElementById('tabBadgeProgress');
         if (countEl) countEl.innerText = pKeys.length;
+        if (statStdEl) statStdEl.innerText = pKeys.length;
+        if (statDoneEl) statDoneEl.innerText = completedCount;
+        if (tabBadgeProg) tabBadgeProg.innerText = pKeys.length;
         if (pKeys.length === 0) {
           progBox.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">Chưa có mã học sinh (HS-XXXX) đồng bộ trong phiên này. Học sinh chỉ cần nhập hoặc tạo mã tại mục <strong>Tiến trình (Safe Track)</strong> để hiển thị tại đây.</div>';
         } else {
