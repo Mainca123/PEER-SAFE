@@ -3,7 +3,7 @@
 .env.local
 backend/.env
 backend/data/
-data/
+/data/
 
 # Dependencies & Build Output
 node_modules/
@@ -13,6 +13,7 @@ frontend/dist/
 
 # Tài liệu báo cáo Word & tệp tạm Office
 *.docx
+*.xlsx
 ~$*
 
 # Hệ thống & log
