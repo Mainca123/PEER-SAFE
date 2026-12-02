@@ -1,0 +1,103 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const dotenv = require('dotenv');
+
+// Load .env from backend/.env first, then project root .env (root fills missing vars)
+const backendEnvPath = path.resolve(__dirname, '../../.env');
+const rootEnvPath = path.resolve(__dirname, '../../../.env');
+if (fs.existsSync(backendEnvPath)) {
+  dotenv.config({ path: backendEnvPath });
+}
+if (fs.existsSync(rootEnvPath)) {
+  dotenv.config({ path: rootEnvPath, override: false });
+}
+
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.resolve(__dirname, '../../data');
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+const SECRETS_FILE = path.join(DATA_DIR, '.secrets.json');
+
+function loadOrCreateLocalSecrets() {
+  let stored = {};
+  try {
+    if (fs.existsSync(SECRETS_FILE)) {
+      stored = JSON.parse(fs.readFileSync(SECRETS_FILE, 'utf8'));
+    }
+  } catch (e) {}
+
+  let changed = false;
+  if (!stored.jwtSecret) {
+    stored.jwtSecret = crypto.randomBytes(32).toString('hex');
+    changed = true;
+  }
+  if (!stored.encKeyHex) {
+    stored.encKeyHex = crypto.randomBytes(32).toString('hex');
+    changed = true;
+  }
+  if (changed) {
+    try {
+      fs.writeFileSync(SECRETS_FILE, JSON.stringify(stored, null, 2), { mode: 0o600 });
+    } catch (e) {}
+  }
+  return stored;
+}
+
+const localSecrets = (!process.env.JWT_SECRET || !process.env.DATA_ENCRYPTION_KEY)
+  ? loadOrCreateLocalSecrets()
+  : {};
+
+const corsOrigins = (process.env.CORS_ORIGIN || '*')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const env = {
+  nodeEnv: process.env.NODE_ENV || 'development',
+  port: parseInt(process.env.PORT || '8081', 10),
+  host: process.env.HOST || '0.0.0.0',
+
+  // Database config from .env (PostgreSQL URL e.g. Neon/Supabase/Render; empty => local JSON fallback)
+  databaseUrl: (process.env.DATABASE_URL || '').trim(),
+  databaseSsl: process.env.DATABASE_SSL !== 'false',
+  dataDir: DATA_DIR,
+
+  // Security & encryption
+  jwtSecret: process.env.JWT_SECRET || localSecrets.jwtSecret,
+  jwtTtlMs: parseInt(process.env.JWT_TTL_MS || String(24 * 60 * 60 * 1000), 10),
+  encryptionKey: crypto
+    .createHash('sha256')
+    .update(process.env.DATA_ENCRYPTION_KEY || localSecrets.encKeyHex)
+    .digest(),
+
+  // Accounts & Tier 2 codes
+  adminAccounts: [
+    {
+      user: (process.env.ADMIN_USER || 'admin').toLowerCase(),
+      pass: process.env.ADMIN_PASS || 'PeerSafe@2026',
+      role: 'Tổ Tư Vấn Tâm Lý Học Đường'
+    },
+    {
+      user: (process.env.GVCN_USER || 'gvcn').toLowerCase(),
+      pass: process.env.GVCN_PASS || 'TuVan@2026',
+      role: 'Giáo Viên Chủ Nhiệm / BGH'
+    }
+  ],
+  ambassadorCodes: (process.env.AMBASSADOR_CODES || 'DAISU2026,SAFEPEER')
+    .split(',')
+    .map((s) => s.trim().toUpperCase())
+    .filter(Boolean),
+
+  // CORS & Frontend serving
+  corsOrigins,
+  serveFrontend: process.env.SERVE_FRONTEND !== 'false',
+  frontendDir: path.resolve(__dirname, '../../../frontend'),
+  publicUrl: (process.env.PUBLIC_URL || '').replace(/\/+$/, '')
+};
+
+module.exports = env;

@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: peersafe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: peersafe
+      POSTGRES_PASSWORD: peersafe_change_me
+      POSTGRES_DB: peersafe
+    ports:
+      - "5432:5432"
+    volumes:
+      - peersafe_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: peersafe-backend
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "8081:8081"
+    environment:
+      NODE_ENV: production
+      PORT: 8081
+      DATABASE_URL: postgresql://peersafe:peersafe_change_me@postgres:5432/peersafe
+      DATABASE_SSL: "false"
+      CORS_ORIGIN: "*"
+      SERVE_FRONTEND: "true"
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASS: ${ADMIN_PASS:-PeerSafe@2026}
+      GVCN_USER: ${GVCN_USER:-gvcn}
+      GVCN_PASS: ${GVCN_PASS:-TuVan@2026}
+      AMBASSADOR_CODES: ${AMBASSADOR_CODES:-DAISU2026,SAFEPEER}
+      JWT_SECRET: ${JWT_SECRET:-replace-with-32-char-jwt-secret}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-replace-with-32-char-aes-key}
+
+volumes:
+  peersafe_pgdata:

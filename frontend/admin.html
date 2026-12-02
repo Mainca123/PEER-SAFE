@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Cổng Quản Trị Giáo Viên &amp; Tổ Tư Vấn – PEER-SAFE 2.0</title>
+  <meta name="description" content="Bảng điều khiển dành cho Giáo viên hướng dẫn và Cán bộ Tổ tư vấn tâm lý học đường: Quản lý tiếp nhận hồ sơ SOS theo quy trình SRP-4, giám sát tiến độ thực nghiệm NCKH.">
+  
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="theme-color" content="#0f172a">
+  <script src="config.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .glass-header {
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .status-pill.active {
+      box-shadow: 0 0 0 2px #38bdf8;
+    }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-slate-100 flex flex-col min-h-screen">
+
+  <!-- ========================================================================= -->
+  <!-- HEADER QUẢN TRỊ                                                          -->
+  <!-- ========================================================================= -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Logo & Tiêu đề -->
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-sky-400 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-teal-500/20 hover:scale-105 transition">
+          🛡️
+        </a>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-heading font-extrabold text-sm md:text-base text-white tracking-tight">PEER-SAFE 2.0 ADMIN</h1>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">CỔNG GIÁO VIÊN</span>
+          </div>
+          <div class="text-[11px] text-slate-400">Tổ Tư Vấn Tâm Lý Học Đường &amp; Ban Nghiên Cứu Đề Tài</div>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition">
+          <span>← Về trang học sinh</span>
+        </a>
+
+        <!-- Logged in controls -->
+        <div id="headerAuthControls" class="hidden items-center gap-2">
+          <button onclick="exportReportsCsv()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow transition">
+            <span>📥 Xuất Excel (.CSV)</span>
+          </button>
+          <button onclick="adminLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-rose-400 text-xs font-semibold border border-slate-700 transition">
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN CONTAINER                                                            -->
+  <!-- ========================================================================= -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+
+    <!-- VIEW 1: LOGIN FORM (KHI CHƯA ĐĂNG NHẬP) -->
+    <div id="loginView" class="max-w-md mx-auto my-12 p-8 rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl space-y-6">
+      
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 rounded-2xl bg-teal-500/10 text-teal-400 flex items-center justify-center text-3xl mx-auto border border-teal-500/20">
+          🔐
+        </div>
+        <h2 class="text-xl font-extrabold text-white">Đăng Nhập Cổng Quản Trị Giáo Viên</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Khu vực bảo mật dành cho Giáo viên hướng dẫn, Cán bộ Tổ tư vấn tâm lý học đường và Ban Giám hiệu nhà trường.
+        </p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Tên đăng nhập:</label>
+          <input type="text" id="loginUser" required placeholder="admin hoặc gvcn" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-teal-500 text-xs">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Mật khẩu:</label>
+          <input type="password" id="loginPass" required placeholder="Nhập mật khẩu" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-teal-500 text-xs">
+        </div>
+
+        <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-300 text-center font-semibold">
+          Sai tên đăng nhập hoặc mật khẩu quản trị!
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-slate-950 font-bold rounded-xl shadow-lg shadow-teal-500/20 transition text-xs">
+          Đăng Nhập Quản Trị
+        </button>
+
+        <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 text-center space-y-1">
+          <div>Chỉ dành cho Tổ tư vấn tâm lý học đường. Liên hệ nhà trường để được cấp tài khoản.</div>
+        </div>
+      </form>
+
+    </div>
+
+    <!-- VIEW 2: DASHBOARD CHÍNH (KHI ĐÃ ĐĂNG NHẬP) -->
+    <div id="dashboardView" class="hidden space-y-8">
+
+      <!-- Profile & Welcome Banner -->
+      <div class="p-5 md:p-6 rounded-3xl bg-gradient-to-r from-[#131d33] via-slate-900 to-[#131d33] border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-500 to-sky-400 text-slate-950 flex items-center justify-center text-xl font-black shrink-0">
+            👩‍🏫
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base md:text-lg font-bold text-white">Chào mừng: <span class="text-teal-400 font-extrabold">Tổ Tư Vấn Tâm Lý Học Đường</span></h2>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Hệ thống điều phối can thiệp đồng đẳng đa tầng &amp; quy trình SRP-4
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs text-slate-400">Phiên làm việc bảo mật:</span>
+          <span class="text-xs font-mono font-bold text-teal-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">AES-256-GCM ENCRYPTED</span>
+        </div>
+      </div>
+
+      <!-- 4 Top KPI Stat Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Hồ sơ SOS tiếp nhận</span>
+            <span class="text-lg">🚨</span>
+          </div>
+          <div class="text-2xl md:text-3xl font-black text-rose-400" id="statSosCount">0</div>
+          <div class="text-[11px] text-slate-400 flex items-center gap-1">
+            <span class="text-teal-400">100%</span> bảo mật mã Ticket
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Mẫu thực nghiệm (TN &amp; ĐC)</span>
+            <span class="text-lg">👥</span>
+          </div>
+          <div class="text-2xl md:text-3xl font-black text-sky-400">60 <span class="text-xs font-normal text-slate-400">HS lớp 10</span></div>
+          <div class="text-[11px] text-slate-400">
+            30 TN (10A) &bull; 30 ĐC (10B)
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Khảo sát chẩn đoán</span>
+            <span class="text-lg">📊</span>
+          </div>
+          <div class="text-2xl md:text-3xl font-black text-teal-400">325 <span class="text-xs font-normal text-slate-400">học sinh</span></div>
+          <div class="text-[11px] text-slate-400">
+            75,1% từng gặp nguy cơ
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Sẵn sàng kích hoạt can thiệp</span>
+            <span class="text-lg">🛡️</span>
+          </div>
+          <div class="text-2xl md:text-3xl font-black text-emerald-400">83,3%</div>
+          <div class="text-[11px] text-slate-400">
+            Im lặng giảm từ 63,3% → 3,3%
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <div class="flex border-b border-slate-800 space-x-1 md:space-x-3 text-xs font-bold overflow-x-auto no-scrollbar">
+        <button id="tabBtn1" onclick="switchAdminTab(1)" class="px-4 py-3 border-b-2 border-teal-500 text-teal-400 flex items-center gap-2 whitespace-nowrap">
+          <span>🚨 Hộp Thư SOS &amp; Quy Trình SRP-4</span>
+          <span id="tabBadgeSos" class="px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px]">0</span>
+        </button>
+        <button id="tabBtn2" onclick="switchAdminTab(2)" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap">
+          <span>📈 Thống Kê Dữ Liệu NCKH</span>
+        </button>
+        <button id="tabBtn3" onclick="switchAdminTab(3)" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap">
+          <span>📚 Quản Lý 6 Chuyên Đề &amp; SAFE AI</span>
+        </button>
+        <button id="tabBtn4" onclick="switchAdminTab(4)" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap">
+          <span>🤝 Danh Sách 6 Đại Sứ SafePeer</span>
+        </button>
+        <button id="tabBtn5" onclick="switchAdminTab(5)" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap">
+          <span>📋 Nhật Ký Web &amp; Tiến Độ 30 HS</span>
+        </button>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: HỘP THƯ SOS & TIẾN TRÌNH SRP-4                     -->
+      <!-- ========================================================= -->
+      <div id="adminTab1" class="space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 p-4 rounded-2xl border border-slate-800 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">Lọc theo trạng thái:</span>
+            <select id="filterStatus" onchange="renderSosTickets()" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs outline-none">
+              <option value="ALL">Tất cả hồ sơ</option>
+              <option value="STEP1">Bước 1: Đã tiếp nhận</option>
+              <option value="STEP2">Bước 2: Đang đánh giá rủi ro</option>
+              <option value="STEP3">Bước 3: Đang ổn định cảm xúc, hỗ trợ em</option>
+              <option value="STEP4">Bước 4: Đã báo cáo chuyển cấp xử lý</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            
+            <button onclick="refreshSosTickets()" class="px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 text-xs border border-teal-500/30 transition">
+              🔄 Tải lại dữ liệu
+            </button>
+          </div>
+        </div>
+
+        <!-- Ticket List Container -->
+        <div id="sosTicketsContainer" class="space-y-4">
+          <!-- Dynamically populated via JavaScript -->
+        </div>
+
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: THỐNG KÊ DỮ LIỆU NCKH                             -->
+      <!-- ========================================================= -->
+      <div id="adminTab2" class="hidden space-y-6">
+        
+        <div class="grid md:grid-cols-2 gap-6">
+          
+          <!-- Box 1: Khảo sát thực trạng 325 HS -->
+          <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+            <h3 class="font-bold text-white text-sm flex items-center justify-between">
+              <span>📊 4 Rào Cản Tâm Lý Khảo Sát (N = 325)</span>
+              <span class="text-[10px] bg-slate-800 text-teal-300 px-2 py-0.5 rounded">T0 Chẩn đoán</span>
+            </h3>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-300">1. Thiếu kỹ năng nhận diện &amp; quy trình ứng phó</span>
+                  <span class="font-bold text-rose-400">50,5%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full" style="width: 50.5%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-300">2. Nỗi sợ bị đối tượng xấu trả thù / phát tán tin</span>
+                  <span class="font-bold text-amber-400">44,0%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-amber-500 rounded-full" style="width: 44.0%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-300">3. Sợ bị gia đình la mắng / tịch thu điện thoại</span>
+                  <span class="font-bold text-sky-400">41,2%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-sky-500 rounded-full" style="width: 41.2%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-300">4. Hiệu ứng người ngoài cuộc (chọn im lặng)</span>
+                  <span class="font-bold text-purple-400">63,1%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-purple-500 rounded-full" style="width: 63.1%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 pt-2 border-t border-slate-800">
+              * Dữ liệu điều tra xã hội học trực tuyến (N = 325 HS THPT) thực hiện từ 21/09/2026 đến 28/09/2026. 75,1% từng tiếp xúc tin nhắn lạ đáng ngờ; chỉ 12,0% nắm quy trình chứng cứ an toàn.
+            </p>
+          </div>
+
+          <!-- Box 2: So sánh thực nghiệm đối chứng N=60 -->
+          <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+            <h3 class="font-bold text-white text-sm flex items-center justify-between">
+              <span>📈 Kết Quả Thực Nghiệm Đối Chứng (N = 60)</span>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">p &lt; 0.001</span>
+            </h3>
+
+            <div class="space-y-4 text-xs">
+              <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="flex justify-between font-bold">
+                  <span class="text-teal-300">Nhóm Thực Nghiệm (30 HS lớp 10A):</span>
+                  <span class="text-emerald-400">+104,9%</span>
+                </div>
+                <div class="text-[11px] text-slate-300 flex justify-between">
+                  <span>T₀: <strong>4,32 ± 1,15</strong></span>
+                  <span>T₁: <strong class="text-teal-400">8,85 ± 0,82</strong></span>
+                  <span>Duy trì T₂: <strong class="text-emerald-400">8,42 ± 0,88</strong></span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-teal-400 rounded-full" style="width: 88.5%;"></div>
+                </div>
+                <div class="text-[10px] text-slate-400">Rubric kỹ năng: 4,01 → 8,72 (+117,5%) • Nhận thức Cohen's d = 3,71 (TN–ĐC) / 4,50 (T₁–T₀)</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="flex justify-between font-bold">
+                  <span class="text-slate-400">Nhóm Đối Chứng (30 HS lớp 10B):</span>
+                  <span class="text-slate-300">+16,0%</span>
+                </div>
+                <div class="text-[11px] text-slate-400 flex justify-between">
+                  <span>T₀: <strong>4,38 ± 1,10</strong></span>
+                  <span>T₁: <strong>5,08 ± 1,18</strong></span>
+                  <span>T₂: <strong>4,80 ± 1,12</strong></span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-slate-600 rounded-full" style="width: 50.8%;"></div>
+                </div>
+                <div class="text-[10px] text-slate-500">Hành vi ĐC tại T₁: 56,7% vẫn im lặng; chỉ 20,0% nhắc báo người lớn (TN: 83,3% kích hoạt SOS).</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: QUẢN LÝ 6 CHUYÊN ĐỀ & SAFE AI                     -->
+      <!-- ========================================================= -->
+      <div id="adminTab3" class="hidden space-y-6">
+        <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <h3 class="font-bold text-white text-sm">Học Liệu Số &amp; Cấu Hình SAFE AI Đã Duyệt</h3>
+            <span class="text-xs text-teal-400 font-semibold">6 Chuyên đề &bull; 15 Thẻ phản xạ &bull; Cẩm nang 8 trang</span>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+              <strong class="text-white block">Tài liệu đã số hóa trên hệ thống:</strong>
+              <ul class="space-y-1.5 text-slate-300 list-disc list-inside text-[11px]">
+                <li>Cẩm nang số "Lá chắn mạng học đường" (8 trang A5 in màu).</li>
+                <li>Bộ 15 Thẻ phản xạ vi mô "Phá bẫy thao túng".</li>
+                <li>Ngân hàng 15 kịch bản tình huống thực tế (Safe Scenario).</li>
+                <li>Quy trình chuyển gửi an toàn 4 cấp độ SRP-4 &amp; Sổ tay Đại sứ Tầng 2.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+              <strong class="text-white block">Quy chuẩn an toàn đối với SAFE AI:</strong>
+              <p class="text-slate-300 text-[11px] leading-relaxed">
+                SAFE AI được cấu hình giới hạn chỉ trả lời trong phạm vi tình huống giả định đã kiểm duyệt. Tuyệt đối không lưu dữ liệu danh tính hay ảnh cá nhân của học sinh. Luôn hướng dẫn kết nối Tổ tư vấn khi phát hiện nguy cơ thật.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: DANH SÁCH 6 ĐẠI SỨ SAFEPEER NÒNG CỐT (ẨN DANH)     -->
+      <!-- ========================================================= -->
+      <div id="adminTab4" class="hidden space-y-6">
+        <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <h3 class="font-bold text-white text-sm">Mạng Lưới 6 Đại Sứ SafePeer Nòng Cốt (Nhóm Thực Nghiệm Lớp 10A)</h3>
+              <p class="text-xs text-slate-400">Tập huấn Tuần 1 (06/10–11/10/2026) – Chốt chặn đồng đẳng phát hiện nguy cơ sớm</p>
+            </div>
+            <span class="text-xs bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2.5 py-1 rounded-lg font-bold">6/30 HS Lớp 10A</span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-teal-400">1. Đại sứ ĐS-01 (Mã HS: TN01)</div>
+              <div class="text-[11px] text-slate-400">Hạt nhân NCKH &bull; Phụ trách Tổ 1</div>
+              <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-teal-400">2. Đại sứ ĐS-02 (Mã HS: TN02)</div>
+              <div class="text-[11px] text-slate-400">Hạt nhân NCKH &bull; Hỗ trợ Web App Tổ 1</div>
+              <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-white">3. Đại sứ ĐS-03 (Mã HS: TN08)</div>
+              <div class="text-[11px] text-slate-400">Đại sứ Tổ 2 &bull; Sơ cứu cảm xúc</div>
+              <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-white">4. Đại sứ ĐS-04 (Mã HS: TN15)</div>
+              <div class="text-[11px] text-slate-400">Đại sứ Tổ 3 &bull; Điều phối 15 Thẻ vi mô</div>
+              <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-white">5. Đại sứ ĐS-05 (Mã HS: TN21)</div>
+              <div class="text-[11px] text-slate-400">Đại sứ Tổ 4 &bull; Kết nối Tổ tư vấn</div>
+              <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-white">6. Đại sứ ĐS-06 (Mã HS: TN27)</div>
+              <div class="text-[11px] text-slate-400">Đại sứ Khu Nội trú &bull; Giám sát an toàn</div>
+              <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: NHẬT KÝ HỆ THỐNG WEB & TIẾN ĐỘ 30 HS THỰC NGHIỆM   -->
+      <!-- ========================================================= -->
+      <div id="adminTab5" class="hidden space-y-6">
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div>
+                <h3 class="font-bold text-white text-sm">📊 Bảng Theo Dõi Tiến Độ Học Tập Số (Nhóm Thực Nghiệm TN01–TN30)</h3>
+                <p class="text-[11px] text-slate-400">Đồng bộ thời gian thực qua Mã nghiên cứu (Research ID) từ mục Safe Track</p>
+              </div>
+              <button onclick="loadProgressAndLogs()" class="px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 text-xs border border-teal-500/30 transition">
+                🔄 Làm mới
+              </button>
+            </div>
+            <div id="progressTableContainer" class="text-xs text-slate-300 space-y-2 max-h-96 overflow-y-auto">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div>
+                <h3 class="font-bold text-white text-sm">📝 Nhật Ký Hệ Thống &amp; Tín Hiệu SOS</h3>
+                <p class="text-[11px] text-slate-400">Ghi nhận tự động ẩn danh theo thời gian thực</p>
+              </div>
+            </div>
+            <div id="systemLogsContainer" class="text-xs text-slate-300 space-y-2 max-h-96 overflow-y-auto">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER                                                                    -->
+  <!-- ========================================================================= -->
+  <footer class="py-6 bg-[#080d1a] border-t border-slate-800 text-xs text-slate-500 text-center">
+    <div class="max-w-7xl mx-auto px-4">
+      PEER-SAFE 2.0 ADMIN &bull; Phục vụ công tác can thiệp tâm lý học đường &amp; Nghiên cứu khoa học kỹ thuật THPT 2026–2027
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT ENGINE QUẢN TRỊ                                               -->
+  <!-- ========================================================================= -->
+  <script>
+    const STORAGE_KEY_AUTH = 'peersafe_admin_auth';
+    const STORAGE_KEY_REPORTS = 'peersafe_reports';
+
+    // 1. Kiểm tra trạng thái đăng nhập
+    function checkAuth() {
+      const isAuth = sessionStorage.getItem(STORAGE_KEY_AUTH) === 'true' && !!sessionStorage.getItem('peersafe_admin_token');
+      const loginView = document.getElementById('loginView');
+      const dashView = document.getElementById('dashboardView');
+      const headerControls = document.getElementById('headerAuthControls');
+
+      if (isAuth) {
+        loginView.classList.add('hidden');
+        dashView.classList.remove('hidden');
+        headerControls.classList.remove('hidden');
+        headerControls.classList.add('flex');
+        loadAllReports();
+      } else {
+        loginView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+        headerControls.classList.add('hidden');
+        headerControls.classList.remove('flex');
+      }
+    }
+
+    // 2. Đăng nhập
+    const _f = window.fetch.bind(window);
+    window.fetch = (u, o = {}) => {
+      if (typeof u === 'string' && u.startsWith('/api/') && u !== '/api/login') {
+        const t = sessionStorage.getItem('peersafe_admin_token');
+        if (t) o = { ...o, headers: { ...(o.headers || {}), Authorization: 'Bearer ' + t } };
+      }
+      return _f(u, o);
+    };
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safeImg = v => /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v || '') ? v : '';
+    const csvSafe = v => /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+        async function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const errBox = document.getElementById('loginErrorMsg');
+      try {
+        const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user, pass }) });
+        const d = r.ok ? await r.json() : null;
+        if (d && d.token) {
+          sessionStorage.setItem('peersafe_admin_token', d.token);
+          sessionStorage.setItem(STORAGE_KEY_AUTH, 'true');
+          errBox.classList.add('hidden');
+          checkAuth();
+          return;
+        }
+      } catch (err) {}
+      errBox.innerText = 'Đăng nhập thất bại hoặc chưa kết nối được máy chủ xác thực.';
+      errBox.classList.remove('hidden');
+    }
+
+    // 3. Đăng xuất
+    function adminLogout() {
+      if (confirm('Thầy/cô có chắc chắn muốn đăng xuất khỏi Cổng Quản Trị?')) {
+        sessionStorage.removeItem(STORAGE_KEY_AUTH);
+ sessionStorage.removeItem('peersafe_admin_token');
+ sessionStorage.removeItem(STORAGE_KEY_REPORTS);
+        checkAuth();
+      }
+    }
+
+    // 4. Quản lý Tabs (5 Tabs)
+    function switchAdminTab(tabIndex) {
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById('tabBtn' + i);
+        const tab = document.getElementById('adminTab' + i);
+        if (!btn || !tab) continue;
+        if (i === tabIndex) {
+          btn.className = 'px-4 py-3 border-b-2 border-teal-500 text-teal-400 flex items-center gap-2 whitespace-nowrap';
+          tab.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap';
+          tab.classList.add('hidden');
+        }
+      }
+      if (tabIndex === 5) loadProgressAndLogs();
+    }
+
+    // 5. Tải danh sách hồ sơ SOS từ Server / LocalStorage
+    let cachedReports = {};
+
+    async function loadAllReports() {
+      // 1. Lấy từ LocalStorage
+      cachedReports = JSON.parse(sessionStorage.getItem(STORAGE_KEY_REPORTS) || '{}');
+
+      // 2. Cố gắng đồng bộ từ API Server
+      try {
+        const res = await fetch('/api/reports');
+        if (res.status === 401) {
+          sessionStorage.removeItem(STORAGE_KEY_AUTH);
+          sessionStorage.removeItem('peersafe_admin_token');
+          checkAuth();
+          return;
+        }
+        if (res.ok) {
+          const serverReports = await res.json();
+          cachedReports = serverReports || {};
+          sessionStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(cachedReports));
+        }
+      } catch (err) {
+        console.log('Chạy offline local mode');
+      }
+
+      renderSosTickets();
+    }
+
+    function refreshSosTickets() {
+      loadAllReports();
+      alert('Đã cập nhật danh sách hồ sơ mới nhất!');
+    }
+
+    // 6. Hiển thị danh sách vé SOS
+    function renderSosTickets() {
+      const container = document.getElementById('sosTicketsContainer');
+      const filter = document.getElementById('filterStatus').value;
+      const keys = Object.keys(cachedReports);
+
+      document.getElementById('statSosCount').innerText = keys.length;
+      document.getElementById('tabBadgeSos').innerText = keys.length;
+
+      if (keys.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 rounded-3xl bg-slate-900 border border-slate-800 text-center space-y-3">
+            <span class="text-4xl">📭</span>
+            <div class="text-white font-bold text-sm">Hộp thư hiện đang trống</div>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto">
+              Chưa có hồ sơ cảnh báo nào. Khi học sinh bấm Nút SOS trên Web App, hồ sơ sẽ lập tức hiển thị tại đây.
+            </p>
+            
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      keys.reverse().forEach(code => {
+        const item = cachedReports[code];
+        const step = item.step || 1;
+
+        if (filter !== 'ALL' && filter !== ('STEP' + step)) {
+          return;
+        }
+
+        let stepBadge = '';
+        if (step === 1) stepBadge = '<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[10px] border border-rose-500/30">Bước 1: Đã tiếp nhận</span>';
+        else if (step === 2) stepBadge = '<span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/30">Bước 2: Đang đánh giá rủi ro</span>';
+        else if (step === 3) stepBadge = '<span class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold text-[10px] border border-sky-500/30">Bước 3: Đang ổn định cảm xúc</span>';
+        else stepBadge = '<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/30">Bước 4: Đã báo cáo chuyển cấp</span>';
+
+        html += `
+          <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4 hover:border-slate-700 transition">
+            
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono font-black text-sm text-teal-400 bg-slate-950 px-3 py-1 rounded-xl border border-slate-800">${esc(item.code)}</span>
+                <span class="text-xs font-bold text-white">${esc(item.category || 'Nguy cơ mạng')}</span>
+                <span class="text-[10px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">${esc(item.studentCode || 'AN-DANH')}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400">${esc(item.date || 'Hôm nay')}</span>
+                ${stepBadge}
+                <button onclick="deleteSosTicket('${esc(item.code)}')" title="Xóa hồ sơ này" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-500/40 text-[10px] font-bold transition">
+                  🗑️ Xóa
+                </button>
+              </div>
+            </div>
+
+            <!-- Nội dung phản ánh của học sinh -->
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 text-xs text-slate-200 leading-relaxed space-y-2.5">
+              <div>
+                <strong class="text-slate-400 block text-[11px] mb-1">Nội dung học sinh gửi (Ẩn danh):</strong>
+                ${esc(item.content || 'Không có mô tả chi tiết')}
+              </div>
+              ${item.evidenceImage ? `
+              <div class="pt-2 border-t border-slate-800">
+                <strong class="text-teal-300 block text-[11px] mb-1.5">📎 Ảnh chụp màn hình bằng chứng (${esc(item.evidenceName || 'Screenshot')}):</strong>
+                <img src="${safeImg(item.evidenceImage)}" alt="Ảnh bằng chứng SOS" class="max-h-52 rounded-xl border border-slate-700">
+              </div>` : ''}
+            </div>
+
+            <!-- Chuyển đổi trạng thái quy trình SRP-4 -->
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold text-slate-400 uppercase">Cập nhật tiến trình can thiệp SRP-4:</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-bold">
+                <button onclick="updateTicketStep('${esc(item.code)}', 1)" class="p-2 rounded-xl border ${step === 1 ? 'bg-rose-500 text-slate-950 border-rose-400' : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-800'} transition">
+                  1. Tiếp nhận
+                </button>
+                <button onclick="updateTicketStep('${esc(item.code)}', 2)" class="p-2 rounded-xl border ${step === 2 ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-800'} transition">
+                  2. Đánh giá rủi ro
+                </button>
+                <button onclick="updateTicketStep('${esc(item.code)}', 3)" class="p-2 rounded-xl border ${step === 3 ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-800'} transition">
+                  3. Ổn định cảm xúc
+                </button>
+                <button onclick="updateTicketStep('${esc(item.code)}', 4)" class="p-2 rounded-xl border ${step === 4 ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-800'} transition">
+                  4. Báo cáo
+                </button>
+              </div>
+            </div>
+
+            <!-- Gửi phản hồi an toàn cho học sinh -->
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+              <div class="text-[11px] font-bold text-slate-400">Ghi chú phản hồi gửi lại học sinh (Học sinh sẽ đọc được khi tra cứu mã Ticket):</div>
+              <div class="flex gap-2">
+                <input type="text" id="noteInput_${esc(item.code)}" value="${esc(item.note || '')}" placeholder="Nhập lời dặn an toàn của Tổ tư vấn..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-500">
+                <button onclick="saveTicketNote('${esc(item.code)}')" class="px-4 py-2 bg-teal-500 hover:bg-teal-600 text-slate-950 font-bold text-xs rounded-xl transition">
+                  Lưu phản hồi
+                </button>
+              </div>
+            </div>
+
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // 7. Cập nhật bước SRP-4
+    async function updateTicketStep(code, step) {
+      if (!cachedReports[code]) return;
+      cachedReports[code].step = step;
+
+      const statusMap = {
+        1: "Đã tiếp nhận",
+        2: "Đang đánh giá rủi ro",
+        3: "Đang ổn định cảm xúc, hỗ trợ em",
+        4: "Đã báo cáo chuyển cấp xử lý"
+      };
+      cachedReports[code].status = statusMap[step];
+
+      sessionStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(cachedReports));
+
+      // Gọi API cập nhật server nếu có
+      try {
+        await fetch('/api/reports/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: code, step: step, note: cachedReports[code].note })
+        });
+      } catch (err) {}
+
+      renderSosTickets();
+    }
+
+    // 8. Lưu lời dặn an toàn
+    async function saveTicketNote(code) {
+      const input = document.getElementById('noteInput_' + code);
+      if (!input || !cachedReports[code]) return;
+
+      const noteText = input.value.trim();
+      cachedReports[code].note = noteText;
+      sessionStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(cachedReports));
+
+      try {
+        await fetch('/api/reports/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: code, step: cachedReports[code].step || 1, note: noteText })
+        });
+      } catch (err) {}
+
+      alert('Đã lưu phản hồi cho vé ' + code + '! Học sinh tra cứu sẽ đọc được thông báo này.');
+    }
+
+    // 9. Xóa hồ sơ SOS (dùng khi dọn dữ liệu kiểm thử)
+    async function deleteSosTicket(code) {
+      if (!confirm('Thầy/cô có chắc chắn muốn xóa hồ sơ ' + code + ' khỏi hệ thống?')) return;
+      try {
+        const res = await fetch('/api/reports?code=' + encodeURIComponent(code), { method: 'DELETE' });
+        if (res.ok) {
+          delete cachedReports[code];
+          sessionStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(cachedReports));
+          renderSosTickets();
+          return;
+        }
+      } catch (err) {}
+      alert('Không thể xóa hồ sơ trên máy chủ. Vui lòng thử lại.');
+    }
+
+    // 9B. Tải Tiến độ 30 HS & Nhật ký hệ thống
+    async function loadProgressAndLogs() {
+      const progBox = document.getElementById('progressTableContainer');
+      const logsBox = document.getElementById('systemLogsContainer');
+      let progressMap = {};
+      let logs = [];
+
+      // Lấy dữ liệu local của thiết bị hiện tại làm fallback
+      const localCode = localStorage.getItem('peersafe_student_code');
+      if (localCode) {
+        const learn = JSON.parse(localStorage.getItem('peersafe_learn_progress') || '[]');
+        const scores = JSON.parse(localStorage.getItem('peersafe_game_scores') || '{"escape":0,"flags":0,"action":0}');
+        progressMap[localCode] = {
+          studentCode: localCode,
+          modulesDone: learn,
+          gameScore: (scores.escape || 0) + (scores.flags || 0) + (scores.action || 0),
+          badges: (learn.length >= 3 ? 1 : 0) + (learn.length === 6 ? 1 : 0)
+        };
+      }
+
+      try {
+        const [pRes, lRes] = await Promise.all([fetch('/api/progress'), fetch('/api/logs')]);
+        if (pRes.ok) progressMap = { ...progressMap, ...(await pRes.json()) };
+        if (lRes.ok) logs = await lRes.json();
+      } catch (e) {}
+
+      if (progBox) {
+        const pKeys = Object.keys(progressMap);
+        if (pKeys.length === 0) {
+          progBox.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">Chưa có mã học sinh (TN01–TN30 / HS-10A-XX) đồng bộ trong phiên này. Học sinh chỉ cần nhập Mã nghiên cứu tại mục <strong>Tiến trình (Safe Track)</strong> để hiển thị tại đây.</div>';
+        } else {
+          progBox.innerHTML = pKeys.map(k => {
+            const p = progressMap[k];
+            const modCount = Array.isArray(p.modulesDone) ? p.modulesDone.length : 0;
+            return `<div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <span class="font-mono font-bold text-teal-400">${esc(p.studentCode)}</span>
+                <span class="text-[11px] text-slate-400 ml-2">Chuyên đề: ${modCount}/6</span>
+              </div>
+              <div class="flex items-center gap-3 text-[11px]">
+                <span class="text-sky-300 font-bold">Điểm Game: ${p.gameScore || 0}</span>
+                <span class="text-purple-300 font-bold">Huy hiệu: ${p.badges || 0}</span>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      if (logsBox) {
+        const sosKeys = Object.keys(cachedReports);
+        if (logs.length === 0 && sosKeys.length > 0) {
+          logs = sosKeys.map(k => ({
+            time: cachedReports[k].date || 'Hôm nay',
+            actor: cachedReports[k].studentCode || 'AN-DANH',
+            action: 'SOS_TICKET',
+            detail: `Vé ${k} • ${cachedReports[k].status}`
+          }));
+        }
+        if (logs.length === 0) {
+          logsBox.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">Chưa có nhật ký hoạt động mới trong phiên này.</div>';
+        } else {
+          logsBox.innerHTML = logs.slice(0, 30).map(l => `
+            <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="font-mono font-bold text-teal-300">${esc(l.actor || 'AN-DANH')}</span>
+                <span class="text-slate-500">${esc(l.time || '')}</span>
+              </div>
+              <div class="text-[11px] text-slate-200">${esc(l.detail || l.action)}</div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    // 10. Xuất CSV Excel chuẩn UTF-8
+    function exportReportsCsv() {
+      const keys = Object.keys(cachedReports);
+      if (keys.length === 0) {
+        alert('Chưa có dữ liệu hồ sơ để xuất CSV!');
+        return;
+      }
+
+      let csv = '\uFEFFMã Ticket,Loại nguy cơ,Nội dung phản ánh,Ngày gửi,Tiến trình SRP-4,Trạng thái,Ghi chú Tổ tư vấn\n';
+      keys.forEach(k => {
+        const r = cachedReports[k];
+        const row = [
+          r.code,
+          '"' + csvSafe(r.category || '').replace(/"/g, '""') + '"',
+          '"' + csvSafe(r.content || '').replace(/"/g, '""') + '"',
+          r.date || '',
+          'Bước ' + (r.step || 1),
+          '"' + (r.status || '').replace(/"/g, '""') + '"',
+          '"' + csvSafe(r.note || '').replace(/"/g, '""') + '"'
+        ];
+        csv += row.join(',') + '\n';
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'PEER_SAFE_Bao_Cao_SOS_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+    });
+  </script>
+</body>
+</html>

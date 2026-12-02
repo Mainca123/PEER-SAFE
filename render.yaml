@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: peer-safe-api
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend install
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASS
+        value: PeerSafe@2026
+      - key: GVCN_USER
+        value: gvcn
+      - key: GVCN_PASS
+        value: TuVan@2026
+      - key: AMBASSADOR_CODES
+        value: DAISU2026,SAFEPEER
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
