@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="PEER-SAFE">
-  <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon_peersafe.png?v=4">
+  <link rel="icon" type="image/png" href="icon_peersafe.png?v=4">
   <meta name="theme-color" content="#dbeafe">
   <meta name="format-detection" content="telephone=no">
   <script src="config.js"></script>
@@ -400,7 +400,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   <!-- TOP BAR: PWA PROMPT & PLATFORM BANNER -->
   <aside id="pwaBanner" class="bg-gradient-to-r from-sky-200 via-blue-100 to-sky-200 border-b border-sky-300 py-1.5 px-3 flex items-center justify-between text-xs text-slate-900">
     <div class="flex items-center gap-2 truncate">
-      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-sky-500/20 text-sky-800 font-bold text-[10px]">🛡️</span>
+      <img src="logo_peersafe.png?v=4" alt="PEER-SAFE" class="w-5 h-5 object-contain shrink-0">
       <span class="truncate font-semibold text-slate-900">PEER-SAFE: Nền tảng Hỗ trợ Tâm lý &amp; An toàn Số Học đường | Học an toàn – Chơi thông minh – Biết tìm trợ giúp</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
@@ -415,19 +415,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   <header class="sticky top-0 z-40 glass-nav border-b border-sky-300 bg-[#dbeafe]/95 backdrop-blur-xl shadow-sm">
     <div class="max-w-7xl mx-auto px-2.5 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
       
-      <!-- Brand Logo -->
+      <!-- Brand Logo (Đồng bộ Logo chính thức PEER-SAFE Mẫu 4) -->
       <a href="#home" class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink group">
-        <div class="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-sky-400 shadow-sm group-hover:scale-105 transition shrink-0">
-          <!-- Glowing Shield with 3 Peer Persons -->
-          <svg class="w-6 h-6 sm:w-7 sm:h-7 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(2, 132, 199, 0.14)" />
-            <circle cx="12" cy="10" r="1.8" fill="currentColor" stroke="none"/>
-            <path d="M9 16c0-1.6 1.3-2.8 3-2.8s3 1.2 3 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-            <circle cx="7.5" cy="11.2" r="1.2" fill="currentColor" stroke="none" opacity="0.85"/>
-            <path d="M5.8 15.6c0-1.1.9-1.8 1.9-1.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
-            <circle cx="16.5" cy="11.2" r="1.2" fill="currentColor" stroke="none" opacity="0.85"/>
-            <path d="M18.2 15.6c0-1.1-.9-1.8-1.9-1.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
-          </svg>
+        <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border border-sky-400 shadow-sm group-hover:scale-105 transition shrink-0 p-1">
+          <img src="logo_peersafe.png?v=4" alt="Logo PEER-SAFE" class="w-full h-full object-contain">
         </div>
         <div class="min-w-0">
           <div class="font-heading font-black text-base sm:text-lg md:text-xl tracking-tight text-slate-950 leading-tight truncate">
@@ -529,8 +520,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               <div id="navDropdownQrTarget" class="w-full h-full flex items-center justify-center">
                 <img id="navDropdownQrImg" src="QR_Trang_Web_PEER_SAFE.svg" alt="QR PEER-SAFE" class="w-full h-full object-contain">
               </div>
-              <div class="absolute inset-0 m-auto w-8 h-8 bg-white rounded-lg shadow border-2 border-emerald-600 flex items-center justify-center text-xs pointer-events-none">
-                🛡️
+              <div class="absolute inset-0 m-auto w-9 h-9 bg-white rounded-lg shadow border-2 border-sky-500 flex items-center justify-center p-1 pointer-events-none">
+                <img src="logo_peersafe.png?v=4" alt="PEER-SAFE" class="w-full h-full object-contain">
               </div>
             </div>
 
@@ -1684,7 +1675,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
       <div>
         <div class="font-bold text-white text-sm flex items-center justify-center md:justify-start gap-2">
-          <span>🛡️ PEER-SAFE</span>
+          <img src="logo_peersafe.png?v=4" alt="Logo PEER-SAFE" class="w-6 h-6 object-contain">
+          <span>PEER-SAFE</span>
           <span class="text-[10px] text-cyan-400 border border-cyan-500/30 px-1.5 py-0.5 rounded">Digital Safety &amp; Peer Support</span>
         </div>
         <div class="text-[11px] text-slate-400 mt-1">
@@ -1733,7 +1725,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-5 text-center space-y-3.5 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
         <div class="flex items-center gap-2">
-          <span class="text-lg">🛡️</span>
+          <img src="logo_peersafe.png?v=4" alt="PEER-SAFE" class="w-6 h-6 object-contain">
           <h3 class="font-bold text-white text-sm">Học Sinh Quét Mã Vào Web</h3>
         </div>
         <button onclick="closeMobileQrModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
@@ -1745,8 +1737,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       
       <div class="p-3 bg-white rounded-2xl shadow-xl inline-block mx-auto border-2 border-emerald-500/50 relative">
         <div id="qrCodeTarget" class="w-48 h-48 flex items-center justify-center"></div>
-        <div class="absolute inset-0 m-auto w-10 h-10 bg-white rounded-xl shadow border-2 border-emerald-600 flex items-center justify-center text-lg pointer-events-none">
-          🛡️
+        <div class="absolute inset-0 m-auto w-11 h-11 bg-white rounded-xl shadow border-2 border-sky-500 flex items-center justify-center p-1 pointer-events-none">
+          <img src="logo_peersafe.png?v=4" alt="PEER-SAFE" class="w-full h-full object-contain">
         </div>
       </div>
       

@@ -1,21 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0b1120"/>
-      <stop offset="100%" stop-color="#0f2942"/>
-    </linearGradient>
-    <linearGradient id="shield" x1="20" y1="14" x2="108" y2="114" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="55%" stop-color="#14b8a6"/>
+    <linearGradient id="psGrad" x1="16" y1="16" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
       <stop offset="100%" stop-color="#10b981"/>
     </linearGradient>
+    <linearGradient id="tileBg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <path d="M64 16L104 31V62C104 88 86.5 106.5 64 114C41.5 106.5 24 88 24 62V31L64 16Z" fill="url(#shield)" fill-opacity="0.18" stroke="url(#shield)" stroke-width="5.5" stroke-linejoin="round"/>
-  <circle cx="64" cy="52" r="9" fill="#5eead4"/>
-  <path d="M47 82C47 72.5 54.6 66 64 66C73.4 66 81 72.5 81 82" stroke="#5eead4" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="42" cy="58" r="6" fill="#38bdf8" fill-opacity="0.9"/>
-  <path d="M33 78C33 72.5 37 68.5 42.5 68.5" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.9"/>
-  <circle cx="86" cy="58" r="6" fill="#38bdf8" fill-opacity="0.9"/>
-  <path d="M95 78C95 72.5 91 68.5 85.5 68.5" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.9"/>
+  <rect x="2" y="2" width="124" height="124" rx="26" fill="url(#tileBg)" stroke="#38bdf8" stroke-width="3.5"/>
+  <!-- Outer Shield Upper -->
+  <path d="M24 58V28L64 14L104 28V58" stroke="url(#psGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Signal Arc & 4-Point Star -->
+  <path d="M51 35C58 29 70 29 77 35" stroke="url(#psGrad)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M64 38L66.5 43.5L72 46L66.5 48.5L64 54L61.5 48.5L56 46L61.5 43.5Z" fill="url(#psGrad)"/>
+  <!-- Two Connected Peers -->
+  <circle cx="49" cy="54" r="7.5" fill="#0369a1"/>
+  <circle cx="79" cy="54" r="7.5" fill="#0d9488"/>
+  <path d="M36 74C38 66 44 63 50 63C56 63 62 67 62 77" stroke="#0369a1" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M66 68C70 64 74 63 79 63C85 63 90 66 92 73" stroke="#0d9488" stroke-width="6.5" stroke-linecap="round"/>
+  <!-- Open Book Forming Lower Shield -->
+  <path d="M24 68C38 77 56 76 60 92V112C39 104 25 89 24 68Z" stroke="url(#psGrad)" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M104 68C90 77 72 76 68 92V112C89 104 103 89 104 68Z" stroke="url(#psGrad)" stroke-width="5.5" stroke-linejoin="round"/>
 </svg>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'peersafe-v2.4';
+const CACHE_NAME = 'peersafe-v2.5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -7,6 +7,8 @@ const STATIC_ASSETS = [
   '/config.js',
   '/manifest.json',
   '/icon.svg',
+  '/icon_peersafe.png',
+  '/logo_peersafe.png',
   '/hero_students.jpg',
   '/QR_Trang_Web_PEER_SAFE.svg'
 ];
