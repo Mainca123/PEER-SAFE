@@ -18,7 +18,9 @@ import {
   Bot,
   FileText,
   KeyRound,
-  Paperclip
+  Paperclip,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { useDeviceMode } from '../context/DeviceContext';
 import {
@@ -89,6 +91,7 @@ export default function AdminPage({ onNavigate }) {
   );
   const [loginUser, setLoginUser] = useState('');
   const [loginPass, setLoginPass] = useState('');
+  const [showPass, setShowPass] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -385,14 +388,25 @@ export default function AdminPage({ onNavigate }) {
               </div>
               <div>
                 <label className="block font-bold text-slate-900 mb-1.5">Mật khẩu</label>
-                <input
-                  type="password"
-                  required
-                  value={loginPass}
-                  onChange={(e) => setLoginPass(e.target.value)}
-                  placeholder="Nhập mật khẩu quản trị"
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-sky-50 border border-sky-300 text-slate-950 placeholder-slate-500 focus:outline-none focus:border-sky-600 focus:bg-white transition"
-                />
+                <div className="relative">
+                  <input
+                    type={showPass ? 'text' : 'password'}
+                    required
+                    value={loginPass}
+                    onChange={(e) => setLoginPass(e.target.value)}
+                    placeholder="Nhập mật khẩu quản trị"
+                    className="w-full pl-3.5 pr-11 py-2.5 rounded-2xl bg-sky-50 border border-sky-300 text-slate-950 placeholder-slate-500 focus:outline-none focus:border-sky-600 focus:bg-white transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass((v) => !v)}
+                    aria-label={showPass ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu'}
+                    title={showPass ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-xl text-slate-600 hover:text-sky-800 hover:bg-sky-100 transition"
+                  >
+                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
               {loginError && (
                 <div className="p-3 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 text-center font-bold">
