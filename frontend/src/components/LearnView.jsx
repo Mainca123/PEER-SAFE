@@ -11,7 +11,8 @@ import {
   AlertTriangle,
   Lightbulb,
   Clock,
-  Target
+  Target,
+  MessageSquareQuote
 } from 'lucide-react';
 import { LEARN_TOPICS } from '../data/learnTopics';
 import { triggerHaptic } from '../utils/storage';
@@ -215,13 +216,28 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
 
               <p className="text-sm text-slate-800 leading-relaxed">{activeTopic.sceneIntro}</p>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {activeTopic.sceneMessages.map((msg, i) => (
                   <div
                     key={i}
-                    className="p-4 rounded-2xl rounded-tl-sm bg-rose-50/70 border-l-4 border-rose-500 text-sm text-slate-950 italic leading-relaxed shadow-sm"
+                    className="rounded-2xl bg-rose-50/55 border border-rose-200 p-4 space-y-2 shadow-sm"
                   >
-                    “{msg}”
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-rose-200/70 text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-rose-800">
+                        <MessageSquareQuote className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                        <span>
+                          {activeTopic.sceneMessages.length > 1
+                            ? `Tin nhắn #${i + 1}`
+                            : 'Lời nói / Tin nhắn đối tượng'}
+                        </span>
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-rose-200 text-rose-700">
+                        Tình huống
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-950 font-medium leading-relaxed">
+                      “{msg}”
+                    </p>
                   </div>
                 ))}
               </div>

@@ -17,7 +17,8 @@ import {
   MessageSquareWarning,
   UserRound,
   Trophy,
-  KeyRound
+  KeyRound,
+  MessageSquareQuote
 } from 'lucide-react';
 import {
   ESCAPE_DOORS,
@@ -370,9 +371,20 @@ export default function GamesView({ onUpdateGameScore }) {
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-2xl bg-sky-50 border-l-4 border-sky-600 text-xs sm:text-sm text-slate-900 font-semibold italic leading-relaxed">
-                  “Trong mê cung này, thứ trông an toàn nhất có thể là cái bẫy. Bạn có đủ tỉnh táo
-                  để nhìn thấu và mở hết 7 cánh cửa?”
+                <div className="rounded-2xl bg-sky-50/80 border border-sky-200 p-4 sm:p-5 space-y-2.5 shadow-sm">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-sky-200/80 text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-sky-900">
+                      <MessageSquareQuote className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+                      <span>Tin nhắn ẩn danh • 00:14</span>
+                    </span>
+                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-sky-200 text-slate-600">
+                      KHÔNG RÕ NGUỒN
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-950 font-semibold leading-relaxed">
+                    “Trong mê cung này, thứ trông an toàn nhất có thể là cái bẫy. Bạn có đủ tỉnh táo
+                    để nhìn thấu và mở hết 7 cánh cửa?”
+                  </p>
                 </div>
 
                 <div className="pt-1">
@@ -951,13 +963,24 @@ export default function GamesView({ onUpdateGameScore }) {
                 Kẻ lạ quen qua game gạ gặp mặt tặng quà
               </h2>
 
-              <div className="p-4 rounded-2xl bg-indigo-50/70 border-l-4 border-indigo-600 text-xs sm:text-sm text-slate-900 leading-relaxed">
-                Một người quen qua game online hứa tặng em một chiếc điện thoại iPhone mới tinh và
-                nhắn:{' '}
-                <em className="font-semibold text-slate-950">
+              <div className="rounded-2xl bg-indigo-50/60 border border-indigo-200 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-indigo-200/80 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-indigo-900">
+                    <MessageSquareQuote className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                    <span>Tin nhắn từ người quen qua game</span>
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-800">
+                    MÔ PHỎNG
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  Một người quen qua game online hứa tặng em một chiếc điện thoại iPhone mới tinh và
+                  nhắn:
+                </p>
+                <div className="p-3.5 rounded-xl bg-white border border-indigo-200/90 text-xs sm:text-sm font-medium text-slate-950 leading-relaxed shadow-sm">
                   “Anh đang ở khách sạn gần trường em. Em ra nhận quà đi, chỉ có 2 anh em mình thôi.
                   Nhớ đừng kể cho bố mẹ hay bạn bè kẻo bị mắng nhé!”
-                </em>
+                </div>
               </div>
 
               <p className="text-xs text-slate-700">
