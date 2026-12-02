@@ -469,9 +469,14 @@
                 <h3 class="font-bold text-white text-sm">📊 Bảng Theo Dõi Tiến Độ Học Tập Số (<span id="progressTotalCount">0</span> HS)</h3>
                 <p class="text-[11px] text-slate-400">Đồng bộ thời gian thực qua Mã nghiên cứu (Research ID) từ mục Safe Track</p>
               </div>
-              <button onclick="loadProgressAndLogs()" class="px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 text-xs border border-teal-500/30 transition">
-                🔄 Làm mới
-              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="exportProgressCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                  📥 Xuất CSV Tiến độ
+                </button>
+                <button onclick="loadProgressAndLogs()" class="px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 text-xs border border-teal-500/30 transition">
+                  🔄 Làm mới
+                </button>
+              </div>
             </div>
             <div id="progressTableContainer" class="text-xs text-slate-300 space-y-2 max-h-96 overflow-y-auto">
               <!-- Populated by JS -->
@@ -576,7 +581,11 @@
     }
 
     // 4. Quản lý Tabs (5 Tabs)
+    let currentAdminTab = 1;
+    let cachedProgress = {};
+
     function switchAdminTab(tabIndex) {
+      currentAdminTab = tabIndex;
       for (let i = 1; i <= 5; i++) {
         const btn = document.getElementById('tabBtn' + i);
         const tab = document.getElementById('adminTab' + i);
@@ -819,6 +828,8 @@
         if (lRes.ok) logs = await lRes.json();
       } catch (e) {}
 
+      cachedProgress = progressMap;
+
       if (progBox) {
         const pKeys = Object.keys(progressMap);
         const countEl = document.getElementById('progressTotalCount');
@@ -870,16 +881,71 @@
       }
     }
 
-    // 10. Xuất CSV Excel chuẩn UTF-8
-    function exportReportsCsv() {
-      const keys = Object.keys(cachedReports);
-      if (keys.length === 0) {
-        alert('Chưa có dữ liệu hồ sơ để xuất CSV!');
+    // 10. Xuất CSV Excel chuẩn UTF-8 (Thông minh: hỗ trợ cả Hồ sơ SOS & Tiến độ Học sinh)
+    function downloadCsvFile(filename, csvContent) {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportProgressCsv() {
+      if (Object.keys(cachedProgress).length === 0) {
+        try {
+          const pRes = await fetch('/api/progress');
+          if (pRes.ok) cachedProgress = await pRes.json();
+        } catch (e) {}
+      }
+      const pKeys = Object.keys(cachedProgress);
+      if (pKeys.length === 0) {
+        alert('Chưa có dữ liệu tiến độ học sinh để xuất CSV!');
+        return;
+      }
+
+      let csv = '\uFEFFMã học sinh,Chuyên đề hoàn thành,Tỷ lệ hoàn thành,Điểm Game,Huy hiệu,Thời gian hoàn thành\n';
+      pKeys.sort().forEach(k => {
+        const p = cachedProgress[k];
+        const modCount = Array.isArray(p.modulesDone) ? p.modulesDone.length : 0;
+        const pct = Math.round((modCount / 6) * 100) + '%';
+        const row = [
+          '"' + csvSafe(p.studentCode || k).replace(/"/g, '""') + '"',
+          modCount + '/6',
+          pct,
+          p.gameScore || 0,
+          p.badges || 0,
+          '"' + csvSafe(p.updatedAt || '').replace(/"/g, '""') + '"'
+        ];
+        csv += row.join(',') + '\n';
+      });
+
+      downloadCsvFile('PEER_SAFE_Tien_Do_Hoc_Sinh_' + new Date().toISOString().slice(0, 10) + '.csv', csv);
+    }
+
+    async function exportReportsCsv() {
+      const sosKeys = Object.keys(cachedReports);
+
+      // Nếu đang đứng ở Tab 5 (Tiến độ HS) hoặc chưa có hồ sơ SOS thì tự động xuất CSV Tiến độ học sinh
+      if (currentAdminTab === 5 || sosKeys.length === 0) {
+        if (Object.keys(cachedProgress).length === 0) {
+          try {
+            const pRes = await fetch('/api/progress');
+            if (pRes.ok) cachedProgress = await pRes.json();
+          } catch (e) {}
+        }
+        if (Object.keys(cachedProgress).length > 0) {
+          return exportProgressCsv();
+        }
+        alert('Chưa có dữ liệu hồ sơ SOS hoặc tiến độ học sinh để xuất CSV!');
         return;
       }
 
       let csv = '\uFEFFMã Ticket,Loại nguy cơ,Nội dung phản ánh,Ngày gửi,Tiến trình SRP-4,Trạng thái,Ghi chú Tổ tư vấn\n';
-      keys.forEach(k => {
+      sosKeys.forEach(k => {
         const r = cachedReports[k];
         const row = [
           r.code,
@@ -893,14 +959,7 @@
         csv += row.join(',') + '\n';
       });
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'PEER_SAFE_Bao_Cao_SOS_' + new Date().toISOString().slice(0, 10) + '.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      downloadCsvFile('PEER_SAFE_Bao_Cao_SOS_' + new Date().toISOString().slice(0, 10) + '.csv', csv);
     }
 
     // Init
