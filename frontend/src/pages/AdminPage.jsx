@@ -10,7 +10,6 @@ import {
   BookOpen,
   Users,
   ClipboardList,
-  Lock,
   Inbox,
   CheckCircle2,
   Award,
@@ -501,14 +500,6 @@ export default function AdminPage({ onNavigate }) {
 
         {/* Bottom Quick Actions */}
         <div className="space-y-2 pt-3 border-t border-sky-200">
-          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-[10.5px]">
-            <span className="flex items-center gap-1.5 font-semibold text-slate-700">
-              <Lock className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Mã hóa</span>
-            </span>
-            <span className="font-mono font-extrabold text-sky-900">AES-256</span>
-          </div>
-
           <button
             type="button"
             onClick={exportHeaderCsv}
