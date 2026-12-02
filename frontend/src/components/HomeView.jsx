@@ -81,7 +81,10 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
           {/* Left copy */}
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 bg-white text-sky-900 text-[11px] sm:text-xs font-bold px-3.5 py-1.5 rounded-full border border-sky-300 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-sky-600 animate-ping" />
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500" />
+              </span>
               <span>PEER-SAFE • Nền Tảng An Toàn Số &amp; Can Thiệp Đồng Đẳng</span>
             </div>
 
