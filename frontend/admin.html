@@ -231,7 +231,7 @@
           <span>🤝 Danh Sách 6 Đại Sứ SafePeer</span>
         </button>
         <button id="tabBtn5" onclick="switchAdminTab(5)" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap">
-          <span>📋 Nhật Ký Web &amp; Tiến Độ 30 HS</span>
+          <span>📋 Nhật Ký Web &amp; Tiến Độ Học Sinh</span>
         </button>
       </div>
 
@@ -420,37 +420,37 @@
 
           <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
             <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="font-bold text-teal-400">1. Đại sứ ĐS-01 (Mã HS: TN01)</div>
+              <div class="font-bold text-teal-400">1. Đại sứ ĐS-01 (Mã HS: HS-0001)</div>
               <div class="text-[11px] text-slate-400">Hạt nhân NCKH &bull; Phụ trách Tổ 1</div>
               <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
             </div>
 
             <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="font-bold text-teal-400">2. Đại sứ ĐS-02 (Mã HS: TN02)</div>
+              <div class="font-bold text-teal-400">2. Đại sứ ĐS-02 (Mã HS: HS-0002)</div>
               <div class="text-[11px] text-slate-400">Hạt nhân NCKH &bull; Hỗ trợ Web App Tổ 1</div>
               <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
             </div>
 
             <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="font-bold text-white">3. Đại sứ ĐS-03 (Mã HS: TN08)</div>
+              <div class="font-bold text-white">3. Đại sứ ĐS-03 (Mã HS: HS-0008)</div>
               <div class="text-[11px] text-slate-400">Đại sứ Tổ 2 &bull; Sơ cứu cảm xúc</div>
               <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
             </div>
 
             <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="font-bold text-white">4. Đại sứ ĐS-04 (Mã HS: TN15)</div>
+              <div class="font-bold text-white">4. Đại sứ ĐS-04 (Mã HS: HS-0015)</div>
               <div class="text-[11px] text-slate-400">Đại sứ Tổ 3 &bull; Điều phối 15 Thẻ vi mô</div>
               <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
             </div>
 
             <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="font-bold text-white">5. Đại sứ ĐS-05 (Mã HS: TN21)</div>
+              <div class="font-bold text-white">5. Đại sứ ĐS-05 (Mã HS: HS-0021)</div>
               <div class="text-[11px] text-slate-400">Đại sứ Tổ 4 &bull; Kết nối Tổ tư vấn</div>
               <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
             </div>
 
             <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="font-bold text-white">6. Đại sứ ĐS-06 (Mã HS: TN27)</div>
+              <div class="font-bold text-white">6. Đại sứ ĐS-06 (Mã HS: HS-0027)</div>
               <div class="text-[11px] text-slate-400">Đại sứ Khu Nội trú &bull; Giám sát an toàn</div>
               <div class="text-[10px] text-emerald-400">Đã tập huấn PFA &amp; SRP-4</div>
             </div>
@@ -824,7 +824,7 @@
         const countEl = document.getElementById('progressTotalCount');
         if (countEl) countEl.innerText = pKeys.length;
         if (pKeys.length === 0) {
-          progBox.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">Chưa có mã học sinh (TN01–TN30 / HS-10A-XX) đồng bộ trong phiên này. Học sinh chỉ cần nhập Mã nghiên cứu tại mục <strong>Tiến trình (Safe Track)</strong> để hiển thị tại đây.</div>';
+          progBox.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">Chưa có mã học sinh (HS-XXXX) đồng bộ trong phiên này. Học sinh chỉ cần nhập hoặc tạo mã tại mục <strong>Tiến trình (Safe Track)</strong> để hiển thị tại đây.</div>';
         } else {
           progBox.innerHTML = pKeys.map(k => {
             const p = progressMap[k];

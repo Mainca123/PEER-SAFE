@@ -1376,7 +1376,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           </div>
 
           <div class="flex gap-2">
-            <input type="text" id="inputStudentCode" placeholder="Nhập mã HS (VD: TN01..TN30 hoặc HS-10A-01)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white uppercase placeholder-slate-500">
+            <input type="text" id="inputStudentCode" placeholder="Nhập mã HS ẩn danh (VD: HS-0001)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white uppercase placeholder-slate-500">
             <button onclick="saveStudentCode()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition">
               Lưu mã
             </button>
@@ -1385,7 +1385,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             </button>
           </div>
           <p class="text-[10.5px] text-slate-400">
-            💡 <strong>Nhóm Thực nghiệm (30 HS lớp 10A):</strong> Nhập mã số nghiên cứu <code class="text-teal-300">TN01</code>–<code class="text-teal-300">TN30</code> (hoặc <code class="text-teal-300">HS-10A-01</code>). Học sinh toàn trường có thể học tự do hoặc tạo mã ngẫu nhiên ẩn danh.
+            💡 <strong>Mã học sinh ẩn danh thống nhất:</strong> Nhập mã định danh được cấp theo chuẩn <code class="text-teal-300">HS-XXXX</code> (VD: <code class="text-teal-300">HS-0001</code>) hoặc bấm <strong>Ngẫu nhiên</strong> để tự tạo mã ẩn danh lưu tiến độ học tập.
           </p>
 
           <div id="studentTrackDashboard" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3 text-xs">
@@ -1688,21 +1688,21 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       triggerHaptic();
       const code = document.getElementById('inputStudentCode').value.trim().toUpperCase();
       if (!code) {
-        alert('Vui lòng nhập mã học sinh (Ví dụ: TN01 hoặc HS-10A-01)');
+        alert('Vui lòng nhập mã học sinh ẩn danh (Ví dụ: HS-0001)');
         return;
       }
       localStorage.setItem(STORAGE_KEY_CODE, code);
       document.getElementById('displayCurrentStudentCode').innerText = code;
-      alert('Đã lưu mã nghiên cứu ẩn danh: ' + code);
+      alert('Đã lưu mã học sinh ẩn danh: ' + code);
       updateDashboardStats();
       syncProgressToServer();
-      logActivity('STUDENT_ID_SAVED', 'Kích hoạt mã nghiên cứu ' + code);
+      logActivity('STUDENT_ID_SAVED', 'Kích hoạt mã học sinh ' + code);
     }
 
     function generateRandomStudentCode() {
       triggerHaptic();
-      const randNum = Math.floor(100 + Math.random() * 900);
-      const code = 'HS-10A-' + randNum;
+      const randNum = Math.floor(1000 + Math.random() * 9000);
+      const code = 'HS-' + randNum;
       document.getElementById('inputStudentCode').value = code;
       saveStudentCode();
     }

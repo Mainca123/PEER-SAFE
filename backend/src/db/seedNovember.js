@@ -29,10 +29,11 @@ function formatSqlTimestamp(year, month, day, hour, min, sec) {
 function generateStudents() {
   const rand = createRng(20261140);
 
-  // 30 HS Nhóm Thực nghiệm (TN01..TN30) + 10 HS mở rộng khối 10 (HS-10B-01..HS-10B-10) = 40 HS
+  // Thống nhất 1 bộ mã học sinh ẩn danh duy nhất toàn hệ thống: HS-0001 -> HS-0040
   const codes = [];
-  for (let i = 1; i <= 30; i++) codes.push(`TN${pad2(i)}`);
-  for (let i = 1; i <= 10; i++) codes.push(`HS-10B-${pad2(i)}`);
+  for (let i = 1; i <= 40; i++) {
+    codes.push(`HS-${String(i).padStart(4, '0')}`);
+  }
 
   // Phân bổ 40 HS trong 14 ngày (03/11/2026 -> 16/11/2026), mỗi ngày 2–4 HS
   const dailyCounts = [2, 3, 3, 4, 3, 2, 2, 3, 4, 3, 3, 3, 3, 2]; // Tổng = 40
@@ -101,6 +102,10 @@ async function run() {
   const records = generateStudents();
 
   if (store.pool) {
+    // Dọn dữ liệu tiến độ & nhật ký cũ để thống nhất 1 chuẩn mã HS-XXXX duy nhất
+    await store.pool.query('TRUNCATE TABLE student_progress');
+    await store.pool.query('TRUNCATE TABLE system_logs');
+
     // TiDB / MySQL
     for (const r of records) {
       await store.pool.query(
