@@ -147,25 +147,7 @@ export default function PeerConnectView({ onTicketCreated }) {
   };
 
   return (
-    <div className="space-y-6 animate-view-in">
-      {/* Header */}
-      <div className="bg-white/90 border border-sky-300 rounded-3xl p-5 sm:p-6 shadow-card space-y-2">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
-          <ShieldAlert className="w-3.5 h-3.5" />
-          <span>Phân hệ 05 • Mạng lưới đồng đẳng &amp; Cứu trợ khẩn cấp</span>
-        </div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-          KẾT NỐI HỖ TRỢ{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-700 via-pink-700 to-red-700">
-            (PEER CONNECT)
-          </span>
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
-          Hướng dẫn lắng nghe thấu cảm, nguyên tắc ứng xử an toàn và Quy trình chuyển gửi bảo vệ 4
-          bước (SRP-4) cùng Nút SOS ẩn danh 2 chiều.
-        </p>
-      </div>
-
+    <div className="space-y-5 animate-view-in">
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Left: Guidelines & SRP-4 (NO locked Ambassador Tier 2 card) */}
         <div className="lg:col-span-5 space-y-4">

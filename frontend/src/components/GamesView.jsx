@@ -203,54 +203,35 @@ export default function GamesView({ onUpdateGameScore }) {
         : '🌱 LÁ CHẮN ĐANG LỚN';
 
   return (
-    <div className="space-y-6 animate-view-in">
-      {/* Header & Game Tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white/90 border border-sky-300 rounded-3xl p-5 sm:p-6 shadow-card">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">
-            <Gamepad2 className="w-3.5 h-3.5" />
-            <span>Phân hệ 02 • Trải nghiệm tương tác đồng đẳng</span>
-          </div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-            THỬ THÁCH{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-700 via-indigo-700 to-purple-700">
-              (SAFE GAME)
-            </span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
-            3 trò chơi nhập vai thực chiến: Thoát khỏi mê cung thao túng 7 cửa, Săn tìm cờ đỏ tâm
-            lý và Rèn luyện quyết định ứng biến tức thì.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5 p-1.5 bg-sky-100 rounded-2xl border border-sky-300 shrink-0">
-          {[
-            { id: 1, label: '1. Mê cung 7 cửa', icon: Gamepad2 },
-            { id: 2, label: '2. Red Flag', icon: Flag },
-            { id: 3, label: '3. Safe Action', icon: Scale }
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeGame === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  triggerHaptic();
-                  setActiveGame(tab.id);
-                }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
-                  active
-                    ? 'bg-sky-600 text-white shadow-sm'
-                    : 'text-slate-800 hover:bg-white/70'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+    <div className="space-y-5 animate-view-in">
+      {/* Compact Game Switcher Bar */}
+      <div className="flex flex-wrap gap-1.5 p-1.5 bg-white/95 rounded-2xl border border-sky-300 shadow-sm w-fit max-w-full">
+        {[
+          { id: 1, label: '1. Mê cung 7 cửa', icon: Gamepad2 },
+          { id: 2, label: '2. Red Flag', icon: Flag },
+          { id: 3, label: '3. Safe Action', icon: Scale }
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = activeGame === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                triggerHaptic();
+                setActiveGame(tab.id);
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+                active
+                  ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm'
+                  : 'text-slate-800 hover:bg-sky-50'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* GAME 1: ESCAPE ROOM */}

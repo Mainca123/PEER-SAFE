@@ -8,7 +8,8 @@ import {
   ShieldAlert,
   BarChart3,
   QrCode,
-  KeyRound
+  KeyRound,
+  UserCheck
 } from 'lucide-react';
 import HomeView from '../components/HomeView';
 import LearnView from '../components/LearnView';
@@ -25,6 +26,51 @@ import {
   syncProgressToServer,
   triggerHaptic
 } from '../utils/storage';
+
+const TAB_META = {
+  home: {
+    title: 'Trang chủ',
+    subtitle: 'Nền tảng an toàn số & can thiệp đồng đẳng',
+    icon: Home,
+    tone: 'bg-sky-50 text-sky-700 border-sky-200'
+  },
+  learn: {
+    title: 'Học an toàn',
+    subtitle: '6 chuyên đề nhập vai rèn luyện hệ miễn dịch số',
+    icon: BookOpen,
+    tone: 'bg-teal-50 text-teal-700 border-teal-200'
+  },
+  game: {
+    title: 'Thử thách số',
+    subtitle: 'Mê cung 7 cửa, Săn tìm Cờ đỏ & Quyết định an toàn',
+    icon: Gamepad2,
+    tone: 'bg-indigo-50 text-indigo-700 border-indigo-200'
+  },
+  ai: {
+    title: 'Trợ lý SAFE AI',
+    subtitle: 'Cố vấn an toàn số đã kiểm duyệt, không lưu danh tính',
+    icon: Bot,
+    tone: 'bg-purple-50 text-purple-700 border-purple-200'
+  },
+  scenarios: {
+    title: 'Thư viện tình huống',
+    subtitle: '15 kịch bản thực tế từ UNICEF, Bộ Công an & Cục ATTT',
+    icon: Library,
+    tone: 'bg-amber-50 text-amber-700 border-amber-200'
+  },
+  sos: {
+    title: 'Kết nối hỗ trợ & SOS',
+    subtitle: 'Nguyên tắc đồng hành, quy trình SRP-4 & SOS ẩn danh',
+    icon: ShieldAlert,
+    tone: 'bg-rose-50 text-rose-700 border-rose-200'
+  },
+  track: {
+    title: 'Tiến trình cá nhân',
+    subtitle: 'Quản lý mã ẩn danh HS-XXXX & tra cứu hồ sơ SOS',
+    icon: BarChart3,
+    tone: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+  }
+};
 
 export default function StudentApp({ onNavigate }) {
   const [activeTab, setActiveTab] = useState('home');
@@ -94,10 +140,10 @@ export default function StudentApp({ onNavigate }) {
 
   const desktopTabs = [
     { id: 'home', label: 'Trang chủ', icon: Home },
-    { id: 'learn', label: 'Học an toàn', icon: BookOpen, badge: `${learnDone.length}/6` },
-    { id: 'game', label: 'Thử thách', icon: Gamepad2, badge: '3 Game' },
+    { id: 'learn', label: 'Học an toàn', icon: BookOpen },
+    { id: 'game', label: 'Thử thách', icon: Gamepad2 },
     { id: 'ai', label: 'Trợ lý AI', icon: Bot },
-    { id: 'scenarios', label: 'Thư viện tình huống', icon: Library, badge: '15' },
+    { id: 'scenarios', label: 'Thư viện tình huống', icon: Library },
     { id: 'sos', label: 'Kết nối hỗ trợ', icon: ShieldAlert, urgent: true },
     { id: 'track', label: 'Tiến trình', icon: BarChart3 }
   ];
@@ -111,17 +157,26 @@ export default function StudentApp({ onNavigate }) {
     { id: 'track', label: 'Tiến trình', icon: BarChart3 }
   ];
 
+  const currentMeta = TAB_META[activeTab] || TAB_META.home;
+  const CurrentIcon = currentMeta.icon;
+
   return (
     <div className="min-h-screen flex flex-col">
-      {/* MOBILE TOP BAR (< lg ONLY — hidden on laptop because left sidebar handles brand & actions) */}
-      <header className="lg:hidden sticky top-0 z-40 bg-[#dbeafe]/95 backdrop-blur-xl border-b border-sky-300 shadow-sm">
-        <div className="h-14 px-3 flex items-center justify-between gap-2">
+      {/* ===================================================================== */}
+      {/* DESKTOP / LAPTOP SLIM LEFT SIDEBAR (fixed left, lg+, 236px)           */}
+      {/* ===================================================================== */}
+      <aside
+        aria-label="Thanh điều hướng chính"
+        className="hidden lg:flex fixed top-0 left-0 bottom-0 w-[236px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-200/90 shadow-[0_0_28px_rgba(2,132,199,0.08)] flex-col justify-between p-3.5"
+      >
+        {/* Top Brand Identity + Clean Vertical Tabs (no number badges) */}
+        <div className="space-y-4">
           <button
             type="button"
             onClick={() => selectTab('home')}
-            className="flex items-center gap-2 min-w-0 text-left"
+            className="w-full flex items-center gap-2.5 p-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition text-left"
           >
-            <div className="w-9 h-9 rounded-xl bg-white border border-sky-400 p-1 shadow-sm shrink-0 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
               <img
                 src="/logo_peersafe.png?v=4"
                 alt="Logo PEER-SAFE"
@@ -129,41 +184,202 @@ export default function StudentApp({ onNavigate }) {
               />
             </div>
             <div className="min-w-0">
-              <div className="font-heading font-black text-base text-slate-950 leading-tight truncate">
+              <div className="font-heading font-black text-base text-slate-950 leading-tight">
                 PEER-SAFE
               </div>
-              <div className="text-[10px] text-sky-900 font-semibold truncate">
+              <div className="text-[10px] font-semibold text-sky-900 truncate">
                 An toàn số học đường
               </div>
             </div>
           </button>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <nav className="space-y-1">
+            <div className="px-2.5 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+              Danh mục
+            </div>
+            {desktopTabs.map((t) => {
+              const Icon = t.icon;
+              const isActive = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => selectTab(t.id)}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-bold transition ${
+                    isActive
+                      ? t.urgent
+                        ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/25'
+                        : 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-600/20'
+                      : 'text-slate-800 hover:bg-sky-100/80 hover:text-slate-950'
+                  }`}
+                >
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive
+                        ? 'text-white'
+                        : t.urgent
+                          ? 'text-rose-600'
+                          : 'text-sky-700'
+                    }`}
+                  />
+                  <span className="truncate">{t.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Bottom Quick Actions */}
+        <div className="space-y-2 pt-3 border-t border-sky-200">
+          <button
+            type="button"
+            onClick={() => selectTab('sos')}
+            className="w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-700 hover:to-rose-700 text-white font-extrabold text-xs shadow-md shadow-rose-600/25 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          >
+            <ShieldAlert className="w-4 h-4" />
+            <span>SOS ẩn danh</span>
+          </button>
+
+          <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => setQrOpen(true)}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-slate-950 text-[11px] font-bold shadow-sm transition"
-              title="Quét mã QR"
+              className="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 transition"
             >
-              <QrCode className="w-3.5 h-3.5 text-sky-700" />
-              <span>QR</span>
+              <QrCode className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+              <span className="truncate">Quét QR</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/admin')}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-slate-950 text-[11px] font-bold shadow-sm transition"
-              title="Cổng Quản trị Giáo viên"
+              className="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 transition"
             >
-              <KeyRound className="w-3.5 h-3.5 text-teal-700" />
-              <span>GV</span>
+              <KeyRound className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              <span className="truncate">Quản trị</span>
             </button>
           </div>
         </div>
-      </header>
+      </aside>
 
-      {/* MAIN CONTENT AREA — shifts smoothly to leave room for Left Sidebar on Laptop (lg:pl-[268px]) and Bottom Bar on Mobile (pb-24) */}
-      <main className="flex-1 lg:pl-[268px] pb-24 lg:pb-10">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7">
+      {/* ===================================================================== */}
+      {/* MAIN CONTENT SHELL (Left offset 236px on Desktop, Bottom bar Mobile)  */}
+      {/* ===================================================================== */}
+      <main className="flex-1 lg:pl-[236px] pb-24 lg:pb-8 flex flex-col min-w-0">
+        {/* UNIFIED STICKY TOP BAR (Shared across Desktop & Mobile) */}
+        <header className="sticky top-0 z-30 h-14 sm:h-[60px] bg-white/85 backdrop-blur-xl border-b border-sky-200/90 shadow-[0_2px_12px_rgba(2,132,199,0.05)]">
+          <div className="max-w-6xl mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            {/* Left: Dynamic Page Title (or Brand on Mobile Home) */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              {activeTab === 'home' ? (
+                <>
+                  {/* Mobile Home shows Brand Logo; Laptop shows Home icon */}
+                  <div className="lg:hidden w-9 h-9 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
+                    <img
+                      src="/logo_peersafe.png?v=4"
+                      alt="Logo PEER-SAFE"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div
+                    className={`hidden lg:flex w-9 h-9 rounded-xl border items-center justify-center shrink-0 ${currentMeta.tone}`}
+                  >
+                    <CurrentIcon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="lg:hidden font-heading font-black text-base text-slate-950 leading-tight truncate">
+                      PEER-SAFE
+                    </div>
+                    <div className="hidden lg:block font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-tight truncate">
+                      {currentMeta.title}
+                    </div>
+                    <div className="text-[10.5px] sm:text-[11px] text-slate-600 font-medium truncate">
+                      {currentMeta.subtitle}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div
+                    className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${currentMeta.tone}`}
+                  >
+                    <CurrentIcon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className="font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-tight truncate">
+                      {currentMeta.title}
+                    </h1>
+                    <p className="hidden sm:block text-[11px] text-slate-600 font-medium truncate">
+                      {currentMeta.subtitle}
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Right: Contextual Desktop Chips & Mobile Quick Actions */}
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Desktop contextual actions */}
+              <div className="hidden lg:flex items-center gap-2">
+                {activeTab === 'learn' && (
+                  <button
+                    type="button"
+                    onClick={() => selectTab('scenarios')}
+                    className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition"
+                  >
+                    <Library className="w-3.5 h-3.5 text-amber-700" />
+                    <span>Kho 15 tình huống</span>
+                  </button>
+                )}
+                {studentCode && (
+                  <button
+                    type="button"
+                    onClick={() => selectTab('track')}
+                    className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-mono font-bold flex items-center gap-1.5 transition"
+                    title="Mã học sinh ẩn danh"
+                  >
+                    <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>{studentCode}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => selectTab('learn')}
+                  className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-slate-800 font-semibold transition"
+                >
+                  Tiến độ:{' '}
+                  <strong className="font-mono text-sky-900 font-extrabold">
+                    {learnDone.length}/6
+                  </strong>
+                </button>
+              </div>
+
+              {/* Mobile quick actions */}
+              <div className="flex lg:hidden items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setQrOpen(true)}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
+                  title="Quét mã QR"
+                >
+                  <QrCode className="w-3.5 h-3.5 text-sky-700" />
+                  <span>QR</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/admin')}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
+                  title="Cổng Quản trị Giáo viên"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-teal-700" />
+                  <span>GV</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Active View Container */}
+        <div className="max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6">
           {activeTab === 'home' && (
             <HomeView
               learnDone={learnDone}
@@ -201,119 +417,6 @@ export default function StudentApp({ onNavigate }) {
           )}
         </div>
       </main>
-
-      {/* ===================================================================== */}
-      {/* DESKTOP / LAPTOP LEFT SIDEBAR TABBAR (fixed left, lg+)                */}
-      {/* ===================================================================== */}
-      <aside
-        aria-label="Thanh điều hướng chính"
-        className="hidden lg:flex fixed top-0 left-0 bottom-0 w-[268px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-300 shadow-[0_0_32px_rgba(2,132,199,0.1)] flex-col justify-between p-4"
-      >
-        {/* Top Brand Identity */}
-        <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => selectTab('home')}
-            className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition text-left"
-          >
-            <div className="w-11 h-11 rounded-xl bg-white border border-sky-400 p-1 shadow-sm shrink-0 flex items-center justify-center">
-              <img
-                src="/logo_peersafe.png?v=4"
-                alt="Logo PEER-SAFE"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="font-heading font-black text-lg text-slate-950 leading-tight">
-                PEER-SAFE
-              </div>
-              <div className="text-[10.5px] font-semibold text-sky-900 truncate">
-                An toàn số học đường
-              </div>
-            </div>
-          </button>
-
-          {/* Vertical Navigation Tabs */}
-          <nav className="space-y-1.5">
-            <div className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-              Danh mục trải nghiệm
-            </div>
-            {desktopTabs.map((t) => {
-              const Icon = t.icon;
-              const isActive = activeTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => selectTab(t.id)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold transition relative ${
-                    isActive
-                      ? t.urgent
-                        ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/25'
-                        : 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-600/20'
-                      : 'text-slate-800 hover:bg-sky-100/80 hover:text-slate-950'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive
-                          ? 'text-white'
-                          : t.urgent
-                            ? 'text-rose-600'
-                            : 'text-sky-700'
-                      }`}
-                    />
-                    <span className="truncate">{t.label}</span>
-                  </span>
-                  {t.badge && (
-                    <span
-                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
-                        isActive
-                          ? 'bg-white/25 text-white'
-                          : 'bg-sky-100 text-sky-900 border border-sky-200'
-                      }`}
-                    >
-                      {t.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Bottom Quick Actions */}
-        <div className="space-y-2.5 pt-3 border-t border-sky-200">
-          <button
-            type="button"
-            onClick={() => selectTab('sos')}
-            className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-700 hover:to-rose-700 text-white font-extrabold text-xs shadow-md shadow-rose-600/30 flex items-center justify-center gap-2 transition active:scale-[0.98]"
-          >
-            <ShieldAlert className="w-4 h-4" />
-            <span>SOS ẩn danh ngay</span>
-          </button>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setQrOpen(true)}
-              className="py-2 px-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1.5 transition"
-            >
-              <QrCode className="w-3.5 h-3.5 text-sky-700" />
-              <span>Quét QR ĐT</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/admin')}
-              className="py-2 px-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1.5 transition"
-            >
-              <KeyRound className="w-3.5 h-3.5 text-teal-700" />
-              <span>Quản trị GV</span>
-            </button>
-          </div>
-        </div>
-      </aside>
 
       {/* ===================================================================== */}
       {/* MOBILE BOTTOM TABBAR (fixed bottom, < lg)                             */}

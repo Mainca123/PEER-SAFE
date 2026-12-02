@@ -94,43 +94,21 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
   };
 
   return (
-    <div className="space-y-6 animate-view-in">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 border border-sky-300 rounded-3xl p-5 sm:p-6 shadow-card">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Phân hệ 01 • Cẩm nang &amp; Tri thức phòng vệ</span>
-          </div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-            HỌC AN TOÀN{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-700 to-sky-700">
-              (SAFE LEARN)
-            </span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
-            6 tình huống nhập vai gay cấn: đọc bối cảnh, chọn cách xử lý và mở khóa bí kíp để rèn
-            luyện "hệ miễn dịch số" trước các cạm bẫy trực tuyến.
-          </p>
+    <div className="space-y-5 animate-view-in">
+      {/* Compact mobile progress & scenarios shortcut (Desktop already shows these in Sticky Top Bar) */}
+      <div className="lg:hidden flex items-center justify-between gap-2">
+        <div className="px-3 py-1.5 rounded-xl bg-white/95 border border-sky-200 text-xs text-slate-800">
+          Tiến độ:{' '}
+          <strong className="font-mono font-black text-teal-800">{learnDone.length}/6</strong>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="px-4 py-2.5 rounded-2xl bg-sky-50 border border-sky-300 text-xs text-slate-800">
-            Tiến độ:{' '}
-            <strong className="font-mono text-base font-black text-teal-800">
-              {learnDone.length}/6
-            </strong>{' '}
-            chuyên đề
-          </div>
-          <button
-            type="button"
-            onClick={onOpenScenarios}
-            className="px-3.5 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition"
-          >
-            <Library className="w-3.5 h-3.5" />
-            <span>Kho 15 Tình huống</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onOpenScenarios}
+          className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition"
+        >
+          <Library className="w-3.5 h-3.5 text-amber-700" />
+          <span>Kho 15 tình huống</span>
+        </button>
       </div>
 
       {/* 6 Modules Grid */}

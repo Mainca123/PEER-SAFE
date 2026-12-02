@@ -80,25 +80,7 @@ export default function SafeTrackView({
   };
 
   return (
-    <div className="space-y-6 animate-view-in">
-      {/* Header */}
-      <div className="bg-white/90 border border-sky-300 rounded-3xl p-5 sm:p-6 shadow-card space-y-2">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
-          <BarChart3 className="w-3.5 h-3.5" />
-          <span>Phân hệ 06 • Quản lý tiến trình &amp; Tra cứu ẩn danh</span>
-        </div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-          TIẾN TRÌNH{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 via-teal-700 to-sky-700">
-            (SAFE TRACK)
-          </span>
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
-          Quản lý tiến độ học tập qua Mã số cá nhân ẩn danh (HS-XXXX) và tra cứu tiến trình can
-          thiệp, phản hồi bảo vệ của hồ sơ SOS.
-        </p>
-      </div>
-
+    <div className="space-y-5 animate-view-in">
       <div className="grid lg:grid-cols-2 gap-6 items-start">
         {/* Box 1: Research ID */}
         <div className="p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-4">

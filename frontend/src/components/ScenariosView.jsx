@@ -25,34 +25,7 @@ export default function ScenariosView() {
     activeGroup === 'ALL' && !query.trim() && !showAll ? filtered.slice(0, 6) : filtered;
 
   return (
-    <div className="space-y-6 animate-view-in">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 border border-sky-300 rounded-3xl p-5 sm:p-6 shadow-card">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
-            <Library className="w-3.5 h-3.5" />
-            <span>Phân hệ 04 • Thư viện &amp; Tài liệu minh chứng</span>
-          </div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-            THƯ VIỆN TÌNH HUỐNG{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-700 via-orange-700 to-amber-800">
-              (SAFE SCENARIO)
-            </span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
-            Kho lưu trữ kịch bản thực tế biên soạn từ tài liệu của UNICEF, Bộ Công an và Cục An
-            toàn thông tin, phân tích cặn kẽ các chiêu trò tống tiền và thao túng số.
-          </p>
-        </div>
-
-        <div className="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-slate-800 shrink-0">
-          Ngân hàng tình huống:{' '}
-          <strong className="font-mono text-base font-black text-amber-800">
-            15 kịch bản chuẩn
-          </strong>
-        </div>
-      </div>
-
+    <div className="space-y-5 animate-view-in">
       {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">

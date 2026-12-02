@@ -46,6 +46,33 @@ const AMBASSADORS = [
   { id: 6, code: 'ĐS-06', studentCode: 'HS-0027', title: 'Đại sứ ĐS-06', role: 'Đại sứ Khu Nội trú • Giám sát an toàn', highlight: false }
 ];
 
+const ADMIN_TAB_META = {
+  1: {
+    title: 'Hộp thư SOS & SRP-4',
+    subtitle: 'Tổ Tư Vấn Tâm Lý Học Đường • Điều phối bảo vệ ẩn danh',
+    icon: ShieldAlert,
+    tone: 'bg-rose-50 text-rose-700 border-rose-200'
+  },
+  3: {
+    title: 'Học liệu & SAFE AI',
+    subtitle: 'Quản lý nội dung phòng ngừa & quy chuẩn AI học đường',
+    icon: BookOpen,
+    tone: 'bg-teal-50 text-teal-700 border-teal-200'
+  },
+  4: {
+    title: 'Đại sứ SafePeer',
+    subtitle: 'Mạng lưới 6 đại sứ đồng đẳng nòng cốt tại trường',
+    icon: Users,
+    tone: 'bg-sky-50 text-sky-700 border-sky-200'
+  },
+  5: {
+    title: 'Tiến độ & Nhật ký',
+    subtitle: 'Đồng bộ thời gian thực theo Mã học sinh ẩn danh HS-XXXX',
+    icon: ClipboardList,
+    tone: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+  }
+};
+
 export default function AdminPage({ onNavigate }) {
   const [isAuth, setIsAuth] = useState(
     () =>
@@ -258,76 +285,57 @@ export default function AdminPage({ onNavigate }) {
   ).length;
 
   const adminTabs = [
-    {
-      id: 1,
-      label: 'Hộp thư SOS & SRP-4',
-      shortLabel: 'SOS',
-      icon: ShieldAlert,
-      badge: `${sosKeys.length}`,
-      urgent: true
-    },
-    {
-      id: 3,
-      label: 'Học liệu & SAFE AI',
-      shortLabel: 'Học liệu',
-      icon: BookOpen
-    },
-    {
-      id: 4,
-      label: 'Đại sứ SafePeer',
-      shortLabel: 'Đại sứ',
-      icon: Users,
-      badge: '6'
-    },
-    {
-      id: 5,
-      label: 'Tiến độ & Nhật ký',
-      shortLabel: 'Tiến độ',
-      icon: ClipboardList,
-      badge: `${progressKeys.length}`
-    }
+    { id: 1, label: 'Hộp thư SOS & SRP-4', shortLabel: 'SOS', icon: ShieldAlert, urgent: true },
+    { id: 3, label: 'Học liệu & SAFE AI', shortLabel: 'Học liệu', icon: BookOpen },
+    { id: 4, label: 'Đại sứ SafePeer', shortLabel: 'Đại sứ', icon: Users },
+    { id: 5, label: 'Tiến độ & Nhật ký', shortLabel: 'Tiến độ', icon: ClipboardList }
   ];
 
+  const currentMeta = ADMIN_TAB_META[activeTab] || ADMIN_TAB_META[1];
+  const CurrentIcon = currentMeta.icon;
+
   /* ===================================================================== */
-  /* UNAUTHENTICATED VIEW (Synchronized Student Card Aesthetic)            */
+  /* UNAUTHENTICATED VIEW                                                  */
   /* ===================================================================== */
   if (!isAuth) {
     return (
-      <div className="min-h-screen flex flex-col justify-between p-4 sm:p-6">
-        <div className="max-w-5xl mx-auto w-full flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            className="flex items-center gap-2.5 text-left group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-white border border-sky-400 p-1 shadow-sm flex items-center justify-center group-hover:scale-105 transition">
-              <img
-                src="/logo_peersafe.png?v=4"
-                alt="Logo PEER-SAFE"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div>
-              <div className="font-heading font-black text-base text-slate-950 leading-tight">
-                PEER-SAFE
+      <div className="min-h-screen flex flex-col">
+        <header className="sticky top-0 z-30 h-14 sm:h-[60px] bg-white/85 backdrop-blur-xl border-b border-sky-200/90">
+          <div className="max-w-5xl mx-auto h-full px-4 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('/')}
+              className="flex items-center gap-2.5 text-left group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-white border border-sky-300 p-1 shadow-sm flex items-center justify-center group-hover:scale-105 transition">
+                <img
+                  src="/logo_peersafe.png?v=4"
+                  alt="Logo PEER-SAFE"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <div className="text-[11px] font-semibold text-sky-900">
-                Cổng Quản trị Giáo viên
+              <div>
+                <div className="font-heading font-black text-base text-slate-950 leading-tight">
+                  PEER-SAFE
+                </div>
+                <div className="text-[10.5px] font-semibold text-sky-900">
+                  Cổng Quản trị Giáo viên
+                </div>
               </div>
-            </div>
-          </button>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-slate-950 text-xs font-bold shadow-sm transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
-            <span>Về trang học sinh</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/')}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-xs font-bold transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
+              <span>Về trang học sinh</span>
+            </button>
+          </div>
+        </header>
 
-        <main className="flex-1 flex items-center justify-center py-8">
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
           <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-white/95 border border-sky-300 shadow-soft space-y-6 animate-view-in">
             <div className="text-center space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-900">
@@ -393,82 +401,24 @@ export default function AdminPage({ onNavigate }) {
   }
 
   /* ===================================================================== */
-  /* AUTHENTICATED DASHBOARD (100% Synchronized with StudentApp Layout)    */
+  /* AUTHENTICATED DASHBOARD (Slim Left Sidebar + Unified Sticky Top Bar)  */
   /* ===================================================================== */
   return (
     <div className="min-h-screen flex flex-col">
-      {/* MOBILE TOP BAR (< lg ONLY — identical to StudentApp.jsx) */}
-      <header className="lg:hidden sticky top-0 z-40 bg-[#dbeafe]/95 backdrop-blur-xl border-b border-sky-300 shadow-sm">
-        <div className="h-14 px-3 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => selectTab(1)}
-            className="flex items-center gap-2 min-w-0 text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-white border border-sky-400 p-1 shadow-sm shrink-0 flex items-center justify-center">
-              <img
-                src="/logo_peersafe.png?v=4"
-                alt="Logo PEER-SAFE"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="font-heading font-black text-base text-slate-950 leading-tight truncate">
-                PEER-SAFE
-              </div>
-              <div className="text-[10px] text-sky-900 font-semibold truncate">
-                Cổng Quản trị Giáo viên
-              </div>
-            </div>
-          </button>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={exportHeaderCsv}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm transition"
-              title="Xuất Excel (.CSV)"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/')}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-slate-950 text-[11px] font-bold shadow-sm transition"
-              title="Về trang học sinh"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
-              <span>HS</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex items-center justify-center p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-sky-300 text-slate-800 hover:text-rose-700 shadow-sm transition"
-              title="Đăng xuất"
-              aria-label="Đăng xuất"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
       {/* ===================================================================== */}
-      {/* DESKTOP / LAPTOP LEFT SIDEBAR TABBAR (fixed left, lg+)                */}
+      {/* DESKTOP / LAPTOP SLIM LEFT SIDEBAR (fixed left, lg+, 236px)           */}
       {/* ===================================================================== */}
       <aside
         aria-label="Thanh điều hướng quản trị"
-        className="hidden lg:flex fixed top-0 left-0 bottom-0 w-[268px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-300 shadow-[0_0_32px_rgba(2,132,199,0.1)] flex-col justify-between p-4"
+        className="hidden lg:flex fixed top-0 left-0 bottom-0 w-[236px] z-40 bg-white/90 backdrop-blur-xl border-r border-sky-200/90 shadow-[0_0_28px_rgba(2,132,199,0.08)] flex-col justify-between p-3.5"
       >
-        {/* Top Brand Identity + Vertical Tabs */}
         <div className="space-y-4">
           <button
             type="button"
             onClick={() => selectTab(1)}
-            className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition text-left"
+            className="w-full flex items-center gap-2.5 p-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition text-left"
           >
-            <div className="w-11 h-11 rounded-xl bg-white border border-sky-400 p-1 shadow-sm shrink-0 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
               <img
                 src="/logo_peersafe.png?v=4"
                 alt="Logo PEER-SAFE"
@@ -476,18 +426,17 @@ export default function AdminPage({ onNavigate }) {
               />
             </div>
             <div className="min-w-0">
-              <div className="font-heading font-black text-lg text-slate-950 leading-tight">
+              <div className="font-heading font-black text-base text-slate-950 leading-tight">
                 PEER-SAFE
               </div>
-              <div className="text-[10.5px] font-semibold text-sky-900 truncate">
+              <div className="text-[10px] font-semibold text-sky-900 truncate">
                 Cổng Quản trị Giáo viên
               </div>
             </div>
           </button>
 
-          {/* Vertical Navigation Tabs */}
-          <nav className="space-y-1.5">
-            <div className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+          <nav className="space-y-1">
+            <div className="px-2.5 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
               Danh mục quản trị
             </div>
             {adminTabs.map((t) => {
@@ -498,7 +447,7 @@ export default function AdminPage({ onNavigate }) {
                   key={t.id}
                   type="button"
                   onClick={() => selectTab(t.id)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold transition relative ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-bold transition ${
                     isActive
                       ? t.urgent
                         ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/25'
@@ -506,41 +455,28 @@ export default function AdminPage({ onNavigate }) {
                       : 'text-slate-800 hover:bg-sky-100/80 hover:text-slate-950'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive
-                          ? 'text-white'
-                          : t.urgent
-                            ? 'text-rose-600'
-                            : 'text-sky-700'
-                      }`}
-                    />
-                    <span className="truncate">{t.label}</span>
-                  </span>
-                  {t.badge !== undefined && (
-                    <span
-                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
-                        isActive
-                          ? 'bg-white/25 text-white'
-                          : 'bg-sky-100 text-sky-900 border border-sky-200'
-                      }`}
-                    >
-                      {t.badge}
-                    </span>
-                  )}
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive
+                        ? 'text-white'
+                        : t.urgent
+                          ? 'text-rose-600'
+                          : 'text-sky-700'
+                    }`}
+                  />
+                  <span className="truncate">{t.label}</span>
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* Bottom Quick Actions (matching StudentApp.jsx sidebar footer) */}
-        <div className="space-y-2.5 pt-3 border-t border-sky-200">
-          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-[10.5px]">
+        {/* Bottom Quick Actions */}
+        <div className="space-y-2 pt-3 border-t border-sky-200">
+          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-[10.5px]">
             <span className="flex items-center gap-1.5 font-semibold text-slate-700">
               <Lock className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Mã hóa dữ liệu</span>
+              <span>Mã hóa</span>
             </span>
             <span className="font-mono font-extrabold text-sky-900">AES-256</span>
           </div>
@@ -548,77 +484,123 @@ export default function AdminPage({ onNavigate }) {
           <button
             type="button"
             onClick={exportHeaderCsv}
-            className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-extrabold text-xs shadow-md shadow-sky-600/25 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+            className="w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-extrabold text-xs shadow-md shadow-sky-600/25 flex items-center justify-center gap-2 transition active:scale-[0.98]"
           >
             <Download className="w-4 h-4" />
             <span>Xuất Excel (.CSV)</span>
           </button>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="py-2 px-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1.5 transition"
+              className="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 transition"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
-              <span>Trang HS</span>
+              <ArrowLeft className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+              <span className="truncate">Trang HS</span>
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="py-2 px-2.5 rounded-xl bg-sky-50 hover:bg-rose-50 border border-sky-300 hover:border-rose-300 text-slate-950 hover:text-rose-700 font-bold text-[11px] flex items-center justify-center gap-1.5 transition"
+              className="py-2 px-2 rounded-xl bg-sky-50 hover:bg-rose-50 border border-sky-200 hover:border-rose-300 text-slate-950 hover:text-rose-700 font-bold text-[11px] flex items-center justify-center gap-1 transition"
             >
-              <LogOut className="w-3.5 h-3.5 text-rose-600" />
-              <span>Đăng xuất</span>
+              <LogOut className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+              <span className="truncate">Thoát</span>
             </button>
           </div>
         </div>
       </aside>
 
       {/* ===================================================================== */}
-      {/* MAIN CONTENT AREA (shifts smoothly for Left Sidebar & Bottom Bar)     */}
+      {/* MAIN CONTENT SHELL                                                    */}
       {/* ===================================================================== */}
-      <main className="flex-1 lg:pl-[268px] pb-24 lg:pb-10">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6 animate-view-in">
-          {/* HERO / WELCOME CARD (Matching HomeView Hero Card styling) */}
-          <section className="rounded-3xl bg-gradient-to-br from-sky-100 via-blue-50 to-white border border-sky-300 shadow-soft p-5 sm:p-7">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-2 bg-white text-sky-900 text-[11px] font-bold px-3 py-1 rounded-full border border-sky-300 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-sky-600 animate-ping" />
-                  <span>CỔNG GIÁO VIÊN • Điều Phối Can Thiệp Đồng Đẳng</span>
-                </div>
-                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
-                  Tổ Tư Vấn{' '}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-800 via-sky-700 to-teal-700">
-                    Tâm Lý Học Đường
-                  </span>
+      <main className="flex-1 lg:pl-[236px] pb-24 lg:pb-8 flex flex-col min-w-0">
+        {/* UNIFIED STICKY TOP BAR */}
+        <header className="sticky top-0 z-30 h-14 sm:h-[60px] bg-white/85 backdrop-blur-xl border-b border-sky-200/90 shadow-[0_2px_12px_rgba(2,132,199,0.05)]">
+          <div className="max-w-6xl mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            {/* Left: Dynamic Active Tab Title */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${currentMeta.tone}`}
+              >
+                <CurrentIcon className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-tight truncate">
+                  {currentMeta.title}
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
-                  Theo dõi tín hiệu SOS ẩn danh theo quy trình <strong className="text-slate-950">SRP-4</strong>,
-                  quản lý học liệu số và đồng bộ tiến độ rèn luyện kỹ năng an toàn mạng của học sinh.
+                <p className="hidden sm:block text-[11px] text-slate-600 font-medium truncate">
+                  {currentMeta.subtitle}
                 </p>
               </div>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-sky-300 text-xs shadow-sm">
-                  <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                  <span className="font-mono font-bold text-slate-950">AES-256-GCM</span>
+            {/* Right: Actions */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Desktop status + refresh */}
+              <div className="hidden lg:flex items-center gap-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="font-mono font-bold text-emerald-950">AES-256-GCM</span>
                 </div>
                 <button
                   type="button"
                   onClick={loadData}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white hover:bg-sky-50 border border-sky-300 text-slate-950 text-xs font-bold shadow-sm transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-xs font-bold transition"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 text-sky-700 ${refreshing ? 'animate-spin' : ''}`} />
                   <span>{refreshing ? 'Đang tải...' : 'Làm mới'}</span>
                 </button>
               </div>
-            </div>
-          </section>
 
-          {/* 2 KPI CARDS ONLY (Consistent with approved report scope) */}
+              {/* Mobile compact actions */}
+              <div className="flex lg:hidden items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={loadData}
+                  disabled={refreshing}
+                  className="p-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 transition"
+                  title="Làm mới"
+                  aria-label="Làm mới"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={exportHeaderCsv}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition"
+                  title="Xuất Excel (.CSV)"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/')}
+                  className="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
+                  title="Về trang học sinh"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-sky-700" />
+                  <span>HS</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="p-1.5 rounded-xl bg-sky-50 hover:bg-rose-50 border border-sky-200 text-slate-800 hover:text-rose-700 transition"
+                  title="Đăng xuất"
+                  aria-label="Đăng xuất"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Dashboard Body (Straight into 2 KPI Cards + Active Tab Content) */}
+        <div className="max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 animate-view-in">
+          {/* 2 KPI CARDS ONLY */}
           <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button
               type="button"
@@ -673,7 +655,7 @@ export default function AdminPage({ onNavigate }) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/95 p-4 rounded-3xl border border-sky-300 shadow-card">
                 <div className="flex flex-wrap items-center gap-2.5 text-xs">
                   <span className="font-heading font-extrabold text-slate-950 text-sm">
-                    Hộp Thư SOS &amp; Quy Trình SRP-4
+                    Danh sách hồ sơ SOS
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-bold">
                     {filteredSosKeys.length} hồ sơ
@@ -970,18 +952,10 @@ export default function AdminPage({ onNavigate }) {
                       <Download className="w-3.5 h-3.5" />
                       <span>Xuất CSV</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={loadData}
-                      className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-slate-950 font-bold text-xs border border-sky-300 flex items-center gap-1.5 transition"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 text-sky-700 ${refreshing ? 'animate-spin' : ''}`} />
-                      <span>Làm mới</span>
-                    </button>
                   </div>
                 </div>
 
-                <div className="space-y-2 max-h-[460px] overflow-y-auto text-xs pr-1">
+                <div className="space-y-2 max-h-[480px] overflow-y-auto text-xs pr-1">
                   {progressKeys.length === 0 ? (
                     <div className="p-5 rounded-2xl bg-sky-50 border border-sky-200 text-slate-700 text-center">
                       Chưa có dữ liệu tiến độ học sinh.
@@ -1037,7 +1011,7 @@ export default function AdminPage({ onNavigate }) {
                   </div>
                 </div>
 
-                <div className="space-y-2 max-h-[460px] overflow-y-auto text-xs pr-1">
+                <div className="space-y-2 max-h-[480px] overflow-y-auto text-xs pr-1">
                   {logs.length === 0 ? (
                     <div className="p-5 rounded-2xl bg-sky-50 border border-sky-200 text-slate-700 text-center">
                       Chưa có nhật ký hoạt động mới.
@@ -1068,7 +1042,7 @@ export default function AdminPage({ onNavigate }) {
       </main>
 
       {/* ===================================================================== */}
-      {/* MOBILE BOTTOM TABBAR (fixed bottom, < lg — identical to StudentApp)   */}
+      {/* MOBILE BOTTOM TABBAR (fixed bottom, < lg)                             */}
       {/* ===================================================================== */}
       <nav
         aria-label="Điều hướng quản trị điện thoại"

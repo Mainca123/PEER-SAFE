@@ -73,25 +73,7 @@ export default function SafeAiView() {
   };
 
   return (
-    <div className="space-y-6 animate-view-in">
-      {/* Header */}
-      <div className="bg-white/90 border border-sky-300 rounded-3xl p-5 sm:p-6 shadow-card space-y-2">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-purple-800">
-          <Bot className="w-3.5 h-3.5" />
-          <span>Phân hệ 03 • Điểm nhấn sáng tạo số</span>
-        </div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-          TRỢ LÝ AI{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-fuchsia-700 to-indigo-700">
-            (SAFE AI)
-          </span>
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
-          Trợ lý AI đồng hành được kiểm duyệt nghiêm ngặt, hỗ trợ giải thích các thủ thuật thao
-          túng tâm lý và định hướng tìm kiếm sự trợ giúp an toàn.
-        </p>
-      </div>
-
+    <div className="space-y-5 animate-view-in">
       {/* Safety Notice */}
       <div className="p-4 rounded-2xl bg-purple-50 border border-purple-300 text-xs text-slate-800 flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 text-purple-700 shrink-0 mt-0.5" />
