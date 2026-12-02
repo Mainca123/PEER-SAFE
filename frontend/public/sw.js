@@ -1,4 +1,4 @@
-const CACHE_NAME = 'peersafe-react-v4.4';
+const CACHE_NAME = 'peersafe-react-v4.5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
