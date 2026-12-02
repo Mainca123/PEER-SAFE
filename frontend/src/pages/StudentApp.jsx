@@ -23,6 +23,7 @@ import {
   STORAGE_KEYS,
   logActivity,
   readJsonStorage,
+  scrollToTopInstant,
   syncProgressToServer,
   triggerHaptic
 } from '../utils/storage';
@@ -107,10 +108,16 @@ export default function StudentApp({ onNavigate }) {
     return () => window.removeEventListener('hashchange', applyHash);
   }, []);
 
+  useEffect(() => {
+    scrollToTopInstant();
+    const raf = requestAnimationFrame(scrollToTopInstant);
+    return () => cancelAnimationFrame(raf);
+  }, [activeTab]);
+
   const selectTab = (tabId) => {
     triggerHaptic();
     setActiveTab(tabId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopInstant();
   };
 
   const handleSaveStudentCode = (code) => {

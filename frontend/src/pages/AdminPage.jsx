@@ -20,7 +20,13 @@ import {
   KeyRound,
   Paperclip
 } from 'lucide-react';
-import { STORAGE_KEYS, apiUrl, safeDataImage, triggerHaptic } from '../utils/storage';
+import {
+  STORAGE_KEYS,
+  apiUrl,
+  safeDataImage,
+  scrollToTopInstant,
+  triggerHaptic
+} from '../utils/storage';
 
 const csvSafe = (v) => (/^[=+\-@\t\r]/.test(v) ? "'" + v : v);
 const excelText = (v) => '="' + String(v == null ? '' : v).replace(/["\r\n]/g, '') + '"';
@@ -133,11 +139,17 @@ export default function AdminPage({ onNavigate }) {
     if (isAuth) loadData();
   }, [isAuth]);
 
+  useEffect(() => {
+    scrollToTopInstant();
+    const raf = requestAnimationFrame(scrollToTopInstant);
+    return () => cancelAnimationFrame(raf);
+  }, [activeTab]);
+
   const selectTab = (tabId) => {
     triggerHaptic();
     setActiveTab(tabId);
     if (tabId === 1 || tabId === 5) loadData();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopInstant();
   };
 
   const handleLogin = async (e) => {

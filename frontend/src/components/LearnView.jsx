@@ -15,7 +15,7 @@ import {
   MessageSquareQuote
 } from 'lucide-react';
 import { LEARN_TOPICS } from '../data/learnTopics';
-import { triggerHaptic } from '../utils/storage';
+import { scrollToTopInstant, triggerHaptic } from '../utils/storage';
 
 const ACCENT_MAP = {
   teal: 'bg-teal-50 text-teal-900 border-teal-300',
@@ -52,12 +52,22 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
     return () => stopAudio();
   }, []);
 
+  // Always snap back to top after React commits a new topic (or returns to topic list)
+  useEffect(() => {
+    scrollToTopInstant();
+    const raf = requestAnimationFrame(scrollToTopInstant);
+    const timer = setTimeout(scrollToTopInstant, 60);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [activeTopic?.id]);
+
   const openTopic = (topic) => {
     triggerHaptic();
     stopAudio();
     setActiveTopic(topic);
     setSelectedOpt(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const closeTopic = () => {
@@ -65,7 +75,6 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
     stopAudio();
     setActiveTopic(null);
     setSelectedOpt(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleSpeak = async () => {
@@ -131,7 +140,7 @@ export default function LearnView({ learnDone, onCompleteTopic, onGoGames, onOpe
     const unlocked = Boolean(selectedOpt?.correct) || isTopicDone;
 
     return (
-      <div className="space-y-4 sm:space-y-5 animate-view-in">
+      <div key={activeTopic.id} className="space-y-4 sm:space-y-5 animate-view-in">
         {/* Clean Minimal Top Bar (No CĐ 1..6 clutter) */}
         <section className="p-4 sm:p-5 rounded-3xl bg-white/95 border border-sky-200 shadow-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5">

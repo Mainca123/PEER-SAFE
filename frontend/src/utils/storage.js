@@ -78,3 +78,13 @@ export async function syncProgressToServer(overrideCode, overrideLearn, override
 
 export const safeDataImage = (v) =>
   /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v || '') ? v : '';
+
+export function scrollToTopInstant() {
+  try {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  } catch {
+    window.scrollTo(0, 0);
+  }
+  if (document.documentElement) document.documentElement.scrollTop = 0;
+  if (document.body) document.body.scrollTop = 0;
+}
