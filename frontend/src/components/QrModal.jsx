@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { X, Copy, Check, Monitor, Wifi, Globe } from 'lucide-react';
+import { X, Copy, Check, Monitor, Wifi, Globe, Download } from 'lucide-react';
 import { apiUrl } from '../utils/storage';
+import { buildInstallQrUrl } from '../utils/pwa';
 
 export default function QrModal({ open, onClose, onNavigateStandee }) {
   const canvasRef = useRef(null);
   const [mode, setMode] = useState('online');
-  const [onlineUrl, setOnlineUrl] = useState(
-    window.location.protocol.startsWith('http') ? window.location.origin + '/' : 'https://peer-safe.onrender.com/'
+  const [onlineUrl, setOnlineUrl] = useState(() =>
+    buildInstallQrUrl(
+      window.location.protocol.startsWith('http') ? window.location.origin : 'https://peer-safe.onrender.com'
+    )
   );
   const [lanUrl, setLanUrl] = useState('');
   const [copied, setCopied] = useState(false);
@@ -20,9 +23,13 @@ export default function QrModal({ open, onClose, onNavigateStandee }) {
         const res = await fetch(apiUrl('/api/lan-info'));
         if (res.ok) {
           const info = await res.json();
-          if (active && info?.ip) {
+          if (!active) return;
+          if (info?.ip) {
             const p = info.port || window.location.port || '8080';
-            setLanUrl(`http://${info.ip}:${p}/`);
+            setLanUrl(buildInstallQrUrl(`http://${info.ip}:${p}`));
+          }
+          if (info?.publicUrl) {
+            setOnlineUrl(buildInstallQrUrl(info.publicUrl));
           }
         }
       } catch {}
@@ -72,7 +79,7 @@ export default function QrModal({ open, onClose, onNavigateStandee }) {
           <div className="flex items-center gap-2">
             <img src="/logo_peersafe.png?v=4" alt="PEER-SAFE" className="w-7 h-7 object-contain" />
             <h3 className="font-heading font-extrabold text-slate-950 text-sm">
-              Học Sinh Quét Mã Vào Web
+              Quét Mã QR Tải App PEER-SAFE
             </h3>
           </div>
           <button
@@ -85,10 +92,16 @@ export default function QrModal({ open, onClose, onNavigateStandee }) {
           </button>
         </div>
 
-        <p className="text-xs text-slate-700 leading-relaxed">
-          Mở <strong className="text-sky-800">Zalo</strong> hoặc{' '}
-          <strong className="text-sky-800">Camera điện thoại</strong> để quét mã vào web ngay:
-        </p>
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">
+            <Download className="w-3.5 h-3.5" />
+            <span>Tự động mở trình cài Web App về máy</span>
+          </div>
+          <p className="text-xs text-slate-700 leading-relaxed">
+            Mở <strong className="text-sky-800">Camera điện thoại</strong> hoặc{' '}
+            <strong className="text-sky-800">Zalo</strong> để quét mã và tải App PEER-SAFE về màn hình chính:
+          </p>
+        </div>
 
         <div className="inline-block p-3 bg-white rounded-2xl border-2 border-sky-400 shadow-md relative">
           <canvas ref={canvasRef} className="rounded-lg block" />

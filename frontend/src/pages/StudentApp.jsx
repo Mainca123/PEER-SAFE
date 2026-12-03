@@ -9,7 +9,8 @@ import {
   BarChart3,
   QrCode,
   KeyRound,
-  UserCheck
+  UserCheck,
+  Download
 } from 'lucide-react';
 import HomeView from '../components/HomeView';
 import LearnView from '../components/LearnView';
@@ -19,7 +20,13 @@ import ScenariosView from '../components/ScenariosView';
 import PeerConnectView from '../components/PeerConnectView';
 import SafeTrackView from '../components/SafeTrackView';
 import QrModal from '../components/QrModal';
+import PwaInstallModal from '../components/PwaInstallModal';
 import { useDeviceMode } from '../context/DeviceContext';
+import {
+  clearInstallParamFromUrl,
+  detectPwaEnv,
+  isInstallRequestFromUrl
+} from '../utils/pwa';
 import {
   STORAGE_KEYS,
   logActivity,
@@ -78,6 +85,12 @@ export default function StudentApp({ onNavigate }) {
   const { isMobile, isDesktop } = useDeviceMode();
   const [activeTab, setActiveTab] = useState('home');
   const [qrOpen, setQrOpen] = useState(false);
+  const [isPwaInstalled, setIsPwaInstalled] = useState(() => detectPwaEnv().isStandalone);
+  const [installModalState, setInstallModalState] = useState(() => {
+    const fromQr = isInstallRequestFromUrl();
+    const standalone = detectPwaEnv().isStandalone;
+    return { open: fromQr && !standalone, autoTriggered: fromQr };
+  });
 
   const [studentCode, setStudentCode] = useState(
     () => localStorage.getItem(STORAGE_KEYS.CODE) || ''
@@ -108,6 +121,15 @@ export default function StudentApp({ onNavigate }) {
     applyHash();
     window.addEventListener('hashchange', applyHash);
     return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
+
+  useEffect(() => {
+    if (isInstallRequestFromUrl() && detectPwaEnv().isStandalone) {
+      clearInstallParamFromUrl();
+    }
+    const onInstalled = () => setIsPwaInstalled(true);
+    window.addEventListener('peersafe-pwa-installed', onInstalled);
+    return () => window.removeEventListener('peersafe-pwa-installed', onInstalled);
   }, []);
 
   useEffect(() => {
@@ -243,6 +265,17 @@ export default function StudentApp({ onNavigate }) {
             <span>SOS ẩn danh</span>
           </button>
 
+          {!isPwaInstalled && (
+            <button
+              type="button"
+              onClick={() => setInstallModalState({ open: true, autoTriggered: false })}
+              className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-bold text-[11px] shadow-sm flex items-center justify-center gap-1.5 transition"
+            >
+              <Download className="w-3.5 h-3.5 shrink-0" />
+              <span>Tải App về máy</span>
+            </button>
+          )}
+
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
@@ -346,11 +379,22 @@ export default function StudentApp({ onNavigate }) {
                 </div>
               ) : (activeTab === 'home' || activeTab === 'track') ? (
                 <div className="flex items-center gap-1.5">
+                  {!isPwaInstalled && (
+                    <button
+                      type="button"
+                      onClick={() => setInstallModalState({ open: true, autoTriggered: false })}
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm transition"
+                      title="Tải App PEER-SAFE về máy"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Tải App</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setQrOpen(true)}
                     className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-950 text-[11px] font-bold transition"
-                    title="Quét mã QR"
+                    title="Quét mã QR tải App"
                   >
                     <QrCode className="w-3.5 h-3.5 text-sky-700" />
                     <span>QR</span>
@@ -450,6 +494,14 @@ export default function StudentApp({ onNavigate }) {
         open={qrOpen}
         onClose={() => setQrOpen(false)}
         onNavigateStandee={() => onNavigate('/qr')}
+      />
+
+      {/* PWA AUTO-INSTALL MODAL (TRIGGERED BY QR ?install=1 OR TẢI APP BUTTON) */}
+      <PwaInstallModal
+        open={installModalState.open}
+        autoTriggered={installModalState.autoTriggered}
+        onClose={() => setInstallModalState({ open: false, autoTriggered: false })}
+        onInstalled={() => setIsPwaInstalled(true)}
       />
     </div>
   );

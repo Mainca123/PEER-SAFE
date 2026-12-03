@@ -61,6 +61,7 @@ function createApp() {
       [
         '/',
         '/index.html',
+        '/install',
         '/admin',
         '/gv',
         '/admin.html',

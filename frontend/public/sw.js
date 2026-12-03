@@ -1,10 +1,11 @@
-const CACHE_NAME = 'peersafe-react-v5.3';
+const CACHE_NAME = 'peersafe-react-v5.4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/config.js',
   '/manifest.json',
   '/icon.svg',
+  '/icon_peersafe_192.png',
   '/icon_peersafe.png',
   '/logo_peersafe.png',
   '/hero_students.jpg',
@@ -44,6 +45,14 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('/index.html') || caches.match('/');
+          }
+          return undefined;
+        })
+      )
   );
 });

@@ -1,29 +1,36 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { ArrowLeft, Maximize2, Printer } from 'lucide-react';
+import { ArrowLeft, Maximize2, Printer, Download } from 'lucide-react';
 import { apiUrl } from '../utils/storage';
+import { buildInstallQrUrl } from '../utils/pwa';
 
 export default function StandeePage({ onNavigate }) {
   const canvasRef = useRef(null);
-  const [targetUrl, setTargetUrl] = useState(window.location.origin + '/');
+  const [targetUrl, setTargetUrl] = useState(() => buildInstallQrUrl(window.location.origin));
 
   useEffect(() => {
     let active = true;
     (async () => {
-      if (
-        window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1'
-      ) {
-        try {
-          const r = await fetch(apiUrl('/api/lan-info'));
-          if (r.ok) {
-            const info = await r.json();
-            if (active && info?.ip) {
-              setTargetUrl(`http://${info.ip}:${info.port || window.location.port || 8080}/`);
-            }
+      try {
+        const r = await fetch(apiUrl('/api/lan-info'));
+        if (r.ok) {
+          const info = await r.json();
+          if (!active) return;
+          if (info?.publicUrl) {
+            setTargetUrl(buildInstallQrUrl(info.publicUrl));
+            return;
           }
-        } catch {}
-      }
+          if (
+            (window.location.hostname === 'localhost' ||
+              window.location.hostname === '127.0.0.1') &&
+            info?.ip
+          ) {
+            setTargetUrl(
+              buildInstallQrUrl(`http://${info.ip}:${info.port || window.location.port || 8080}`)
+            );
+          }
+        }
+      } catch {}
     })();
     return () => {
       active = false;
@@ -84,11 +91,15 @@ export default function StandeePage({ onNavigate }) {
 
         <div className="space-y-2">
           <h1 className="font-heading text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
-            QUÉT MÃ QR VÀO WEB
+            QUÉT MÃ QR TẢI APP WEB
           </h1>
           <p className="text-sm sm:text-base text-sky-800 font-semibold">
-            Học an toàn – Chơi thông minh – Sống bản lĩnh
+            Tự động cài đặt PEER-SAFE về điện thoại • Học an toàn – Chơi thông minh – Sống bản lĩnh
           </p>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-extrabold">
+            <Download className="w-3.5 h-3.5" />
+            <span>Quét bằng Camera hoặc Zalo → Cài App 1 chạm (Android &amp; iPhone)</span>
+          </div>
         </div>
 
         <div className="inline-flex flex-col items-center p-5 bg-white rounded-3xl border-4 border-sky-500 shadow-xl relative">
@@ -100,7 +111,7 @@ export default function StandeePage({ onNavigate }) {
 
         <div className="bg-sky-50 border border-sky-300 rounded-2xl px-4 py-3 text-center">
           <div className="text-[11px] uppercase font-bold text-slate-700 mb-1">
-            Đường dẫn truy cập trực tiếp
+            Đường dẫn tải &amp; cài đặt Web App trực tiếp
           </div>
           <div className="font-mono text-sm sm:text-base font-bold text-sky-900 break-all select-all">
             {targetUrl}
