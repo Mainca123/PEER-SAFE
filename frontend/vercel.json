@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/install", "destination": "/index.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/gv", "destination": "/admin.html" },
     { "source": "/qr", "destination": "/standee.html" },

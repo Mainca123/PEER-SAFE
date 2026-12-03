@@ -17,6 +17,26 @@
   <meta name="theme-color" content="#dbeafe">
   <meta name="format-detection" content="telephone=no">
   <script src="config.js"></script>
+  <script>
+    (function () {
+      window.__peersafePwa = {
+        deferredPrompt: null,
+        installed:
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+      };
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__peersafePwa.deferredPrompt = e;
+        window.dispatchEvent(new CustomEvent('peersafe-pwa-ready'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__peersafePwa.deferredPrompt = null;
+        window.__peersafePwa.installed = true;
+        window.dispatchEvent(new CustomEvent('peersafe-pwa-installed'));
+      });
+    })();
+  </script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -500,9 +520,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             <div class="hidden sm:block leading-tight">
               <div class="flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
-                <span class="text-[10.5px] font-black uppercase tracking-wider text-cyan-300">Quét QR ĐT</span>
+                <span class="text-[10.5px] font-black uppercase tracking-wider text-cyan-300">Quét QR Tải App</span>
               </div>
-              <div class="text-[9px] text-slate-300 font-medium tracking-tight">Vào web 1-chạm</div>
+              <div class="text-[9px] text-slate-300 font-medium tracking-tight">Cài đặt 1-chạm</div>
             </div>
           </button>
 
@@ -511,7 +531,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             <div class="flex items-center justify-between w-full mb-2">
               <span class="text-[10.5px] font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>QUÉT MÃ VÀO WEB</span>
+                <span>QUÉT MÃ TẢI APP</span>
               </span>
               <span id="qrBadgeType" class="text-[9px] bg-emerald-950 text-emerald-400 font-bold px-2 py-0.5 rounded-full border border-emerald-800">Online 4G</span>
             </div>
@@ -526,7 +546,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             </div>
 
             <div class="mt-2 w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-2 py-1 text-left">
-              <span class="text-[8.5px] uppercase font-bold text-slate-400 block">Link trực tuyến (Quét mở 24/7):</span>
+              <span class="text-[8.5px] uppercase font-bold text-slate-400 block">Link tải App tự động (24/7):</span>
               <span id="navDropdownUrlText" class="font-mono text-[9.5px] font-bold text-cyan-300 select-all truncate block">Đang tải địa chỉ web...</span>
             </div>
 
@@ -541,7 +561,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             </div>
 
             <p class="text-[9px] text-slate-300 mt-2 leading-snug">
-              📱 Dùng <strong class="text-teal-300">Zalo</strong> hoặc <strong class="text-teal-300">Camera điện thoại</strong> hướng vào mã để vào web ngay lập tức!
+              📱 Quét bằng <strong class="text-teal-300">Camera điện thoại</strong> hoặc <strong class="text-teal-300">Zalo</strong> để tự động mở trình tải App PEER-SAFE về máy!
             </p>
 
             <button onclick="openMobileQrModal()" class="w-full mt-2 py-1.5 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-black text-[10px] rounded-lg shadow transition">
@@ -1695,13 +1715,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
         <div class="flex items-center gap-2">
           <img src="logo_peersafe.png?v=4" alt="PEER-SAFE" class="w-6 h-6 object-contain">
-          <h3 class="font-bold text-white text-sm">Học Sinh Quét Mã Vào Web</h3>
+          <h3 class="font-bold text-white text-sm">Quét Mã QR Tải App PEER-SAFE</h3>
         </div>
         <button onclick="closeMobileQrModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
       </div>
 
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-700 text-emerald-300 text-[11px] font-bold">
+        <span>⬇ Tự động mở trình cài Web App về máy</span>
+      </div>
+
       <p class="text-xs text-slate-300">
-        Mở <strong class="text-teal-400">Zalo</strong> (bấm icon quét QR) hoặc mở <strong class="text-teal-400">Camera điện thoại</strong> để quét:
+        Mở <strong class="text-teal-400">Camera điện thoại</strong> hoặc <strong class="text-teal-400">Zalo</strong> để quét mã và tải App PEER-SAFE về màn hình chính:
       </p>
       
       <div class="p-3 bg-white rounded-2xl shadow-xl inline-block mx-auto border-2 border-emerald-500/50 relative">
@@ -1735,8 +1759,34 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       </div>
 
       <p class="text-[10px] text-slate-400 italic">
-        💡 Điện thoại kết nối cùng mạng WiFi với máy chủ để tự động đồng bộ phản ánh & cam kết về máy tính.
+        💡 Quét mã bằng điện thoại sẽ tự động gợi ý tải App PEER-SAFE về màn hình chính (hỗ trợ cả Android &amp; iPhone).
       </p>
+    </div>
+  </div>
+
+  <!-- MODAL: PWA AUTO-INSTALL WEB APP (TRIGGERED BY QR ?install=1 OR CÀI ĐẶT APP BUTTON) -->
+  <div id="pwaInstallModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" onclick="closePwaInstallModal()">
+    <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 relative text-left text-slate-900" onclick="event.stopPropagation()">
+      <button type="button" onclick="closePwaInstallModal()" class="absolute top-4 right-4 p-1.5 rounded-xl text-slate-500 hover:bg-sky-100 hover:text-slate-950 transition" aria-label="Đóng">✕</button>
+
+      <div class="flex items-center gap-3.5 pr-7">
+        <div class="w-16 h-16 rounded-2xl bg-sky-50 border-2 border-sky-300 p-2 shadow-md shrink-0 flex items-center justify-center">
+          <img src="icon_peersafe_192.png" alt="PEER-SAFE App" class="w-full h-full object-contain rounded-xl">
+        </div>
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider mb-1">
+            <span>✓ Web App chính thức</span>
+          </div>
+          <h3 class="font-extrabold text-lg text-slate-950 leading-tight">Tải App PEER-SAFE</h3>
+          <p class="text-xs text-slate-600 font-medium">An toàn số học đường • Miễn phí • Nhẹ &amp; bảo mật</p>
+        </div>
+      </div>
+
+      <div id="pwaInstallModalBody" class="space-y-3"></div>
+
+      <button id="pwaInstallDismissBtn" type="button" onclick="closePwaInstallModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+        Để sau, tiếp tục dùng bản Web
+      </button>
     </div>
   </div>
 
@@ -3252,11 +3302,27 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     // -------------------------------------------------------------
-    // 9. QR MODAL & LAN IP FOR PHONES (DUAL-MODE ONLINE & LAN)
+    // 9. QR MODAL & LAN IP FOR PHONES (DUAL-MODE ONLINE & LAN + AUTO PWA INSTALL)
     // -------------------------------------------------------------
-    let ONLINE_SITE_URL = window.location.protocol.startsWith('http')
-      ? (window.location.origin + '/')
-      : 'http://localhost:8081/';
+    function buildInstallQrUrl(rawBase) {
+      const fallback = window.location.protocol.startsWith('http')
+        ? window.location.origin
+        : 'http://localhost:8081';
+      const clean = (rawBase || fallback).trim().replace(/\/+$/, '');
+      try {
+        const parsed = new URL(clean.includes('://') ? clean : 'https://' + clean);
+        parsed.pathname = '/';
+        parsed.searchParams.set('install', '1');
+        parsed.hash = '';
+        return parsed.toString();
+      } catch (e) {
+        return clean + '/?install=1';
+      }
+    }
+
+    let ONLINE_SITE_URL = buildInstallQrUrl(
+      window.location.protocol.startsWith('http') ? window.location.origin : 'http://localhost:8081'
+    );
     let LOCAL_LAN_URL = ONLINE_SITE_URL;
     let currentActiveQrUrl = ONLINE_SITE_URL;
 
@@ -3272,10 +3338,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           if (res.ok) {
             const info = await res.json();
             if (info && info.ip) {
-              LOCAL_LAN_URL = `http://${info.ip}:${info.port || port}/`;
+              LOCAL_LAN_URL = buildInstallQrUrl(`http://${info.ip}:${info.port || port}`);
             }
             if (info && info.publicUrl) {
-              ONLINE_SITE_URL = info.publicUrl.replace(/\/+$/, '') + '/';
+              ONLINE_SITE_URL = buildInstallQrUrl(info.publicUrl);
             }
           }
         }
@@ -3283,14 +3349,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       // Nếu có chỉ định mạng LAN qua URL params
       if (lanIp) {
-        LOCAL_LAN_URL = `http://${lanIp}:${port}/`;
+        LOCAL_LAN_URL = buildInstallQrUrl(`http://${lanIp}:${port}`);
         return LOCAL_LAN_URL;
       }
 
       // Nếu đang chạy trên domain online thật (Render, Railway, tên miền trường...)
       const host = window.location.hostname || '';
       if (host && host !== '127.0.0.1' && host !== 'localhost' && window.location.protocol.startsWith('http')) {
-        ONLINE_SITE_URL = window.location.origin + '/';
+        ONLINE_SITE_URL = buildInstallQrUrl(window.location.origin);
         return ONLINE_SITE_URL;
       }
 
@@ -3417,29 +3483,324 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     // -------------------------------------------------------------
-    // 10. PWA INSTALL TRIGGER
+    // 10. PWA AUTO-INSTALL TRIGGER (QR ?install=1 + CÀI ĐẶT APP BUTTON)
     // -------------------------------------------------------------
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('pwaInstallBtn');
-      if (btn) btn.innerText = "Cài đặt PWA";
-    });
+    let pwaWaitingTimer = null;
+    let pwaWaitingPrompt = false;
+    let pwaAutoAttempted = false;
+    let pwaInstalling = false;
 
-    function triggerPwaInstall() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then((choiceResult) => {
-          if (choiceResult.outcome === 'accepted') {
-            document.getElementById('pwaBanner').style.display = 'none';
-          }
-          deferredPrompt = null;
-        });
+    function detectPwaEnv() {
+      const ua = navigator.userAgent || '';
+      const isStandalone =
+        Boolean(window.__peersafePwa && window.__peersafePwa.installed) ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+      const isIos =
+        /iPad|iPhone|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+
+      let inAppName = '';
+      if (/Zalo/i.test(ua)) inAppName = 'Zalo';
+      else if (/FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) inAppName = 'Facebook / Messenger';
+      else if (/Instagram/i.test(ua)) inAppName = 'Instagram';
+      else if (/Line\//i.test(ua)) inAppName = 'LINE';
+      else if (/TikTok|BytedanceWebview|Musical_ly/i.test(ua)) inAppName = 'TikTok';
+      else if (/; wv\)/i.test(ua)) inAppName = 'trình duyệt nhúng';
+
+      const isSecureContext =
+        window.isSecureContext ||
+        window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1';
+
+      let chromeIntentUrl = '';
+      if (isAndroid && window.location.protocol.startsWith('http')) {
+        const scheme = window.location.protocol.replace(':', '');
+        const target = buildInstallQrUrl(window.location.origin);
+        const noScheme = target.replace(/^https?:\/\//i, '');
+        chromeIntentUrl = `intent://${noScheme}#Intent;scheme=${scheme};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(target)};end`;
+      }
+
+      return {
+        isStandalone,
+        isIos,
+        isAndroid,
+        isInAppBrowser: Boolean(inAppName),
+        inAppName,
+        isSecureContext,
+        chromeIntentUrl
+      };
+    }
+
+    function isInstallRequestFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const p = (window.location.pathname || '/').toLowerCase();
+      return (
+        params.get('install') === '1' ||
+        params.get('install') === 'true' ||
+        p === '/install' ||
+        p === '/install/'
+      );
+    }
+
+    function clearInstallParamFromUrl() {
+      if (!window.history || !window.history.replaceState) return;
+      try {
+        const url = new URL(window.location.href);
+        let changed = false;
+        if (url.searchParams.has('install')) {
+          url.searchParams.delete('install');
+          changed = true;
+        }
+        if (url.pathname.toLowerCase() === '/install' || url.pathname.toLowerCase() === '/install/') {
+          url.pathname = '/';
+          changed = true;
+        }
+        if (changed) {
+          window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+        }
+      } catch (e) {}
+    }
+
+    function getDeferredInstallPrompt() {
+      return (window.__peersafePwa && window.__peersafePwa.deferredPrompt) || null;
+    }
+
+    function clearDeferredInstallPrompt() {
+      if (window.__peersafePwa) window.__peersafePwa.deferredPrompt = null;
+    }
+
+    async function invokeNativePwaPrompt() {
+      const promptEvt = getDeferredInstallPrompt();
+      if (!promptEvt || pwaInstalling) return false;
+      pwaInstalling = true;
+      renderPwaInstallBody();
+      try {
+        await promptEvt.prompt();
+        const choice = await promptEvt.userChoice;
+        clearDeferredInstallPrompt();
+        if (choice && choice.outcome === 'accepted') {
+          if (window.__peersafePwa) window.__peersafePwa.installed = true;
+          const banner = document.getElementById('pwaBanner');
+          if (banner) banner.style.display = 'none';
+          clearInstallParamFromUrl();
+          pwaInstalling = false;
+          renderPwaInstallBody();
+          return true;
+        }
+      } catch (e) {
+        // Browser requires user gesture; keep deferredPrompt ready for 1-tap button
+      } finally {
+        pwaInstalling = false;
+        renderPwaInstallBody();
+      }
+      return false;
+    }
+
+    function renderPwaInstallBody() {
+      const body = document.getElementById('pwaInstallModalBody');
+      const dismissBtn = document.getElementById('pwaInstallDismissBtn');
+      if (!body) return;
+
+      const env = detectPwaEnv();
+      const hasPrompt = Boolean(getDeferredInstallPrompt());
+
+      if (env.isStandalone) {
+        if (dismissBtn) dismissBtn.classList.add('hidden');
+        body.innerHTML = `
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-center space-y-2.5">
+            <div class="text-3xl">✅</div>
+            <div class="font-extrabold text-sm text-emerald-950">PEER-SAFE đã sẵn sàng trên thiết bị!</div>
+            <p class="text-xs text-emerald-900 leading-relaxed">
+              Biểu tượng <strong>PEER-SAFE</strong> đã được thêm vào màn hình chính. Bạn có thể mở dùng ngay như ứng dụng điện thoại bình thường.
+            </p>
+            <button type="button" onclick="closePwaInstallModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition">
+              Bắt đầu sử dụng ngay
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (dismissBtn) dismissBtn.classList.remove('hidden');
+
+      if (env.isInAppBrowser) {
+        const chromeBtn =
+          env.isAndroid && env.chromeIntentUrl
+            ? `<a href="${env.chromeIntentUrl}" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+                 <span>↗ Mở bằng Chrome để tải App ngay</span>
+               </a>`
+            : '';
+        body.innerHTML = `
+          <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 space-y-1.5">
+            <div class="font-extrabold text-amber-900">📱 Bạn đang mở từ ${env.inAppName}</div>
+            <p class="leading-relaxed">
+              Trình duyệt trong ${env.inAppName} chưa hỗ trợ tải trực tiếp App về màn hình chính. Hãy mở sang <strong>${env.isIos ? 'Safari' : 'Chrome'}</strong> để cài đặt ngay trong 1 chạm:
+            </p>
+          </div>
+          ${chromeBtn}
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 text-xs text-slate-800 space-y-2">
+            <div class="font-extrabold text-slate-950">Cách mở nhanh:</div>
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
+              <span>Chạm biểu tượng <strong>⋯</strong> hoặc <strong>⋮</strong> ở góc trên bên phải màn hình ${env.inAppName}.</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>
+              <span>Chọn <strong>Mở bằng ${env.isIos ? 'Safari' : 'trình duyệt (Chrome)'}</strong> → trình cài App sẽ tự động hiện lên!</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (hasPrompt) {
+        body.innerHTML = `
+          <div class="grid grid-cols-3 gap-2 text-[11px] text-center">
+            <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">Mở 1 chạm từ màn hình chính</div>
+            <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">Toàn màn hình như App thật</div>
+            <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">Không tốn dung lượng máy</div>
+          </div>
+          <button type="button" onclick="invokeNativePwaPrompt()" ${pwaInstalling ? 'disabled' : ''} class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition disabled:opacity-70">
+            <span>${pwaInstalling ? '⏳ Đang mở hộp thoại cài đặt...' : '⬇ Tải & Cài đặt App PEER-SAFE ngay'}</span>
+          </button>
+          <p class="text-[11px] text-center text-slate-500">
+            Nhấn nút trên và chọn <strong>Cài đặt (Install)</strong> để lưu app trực tiếp về máy.
+          </p>
+        `;
+        return;
+      }
+
+      if (env.isIos) {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 space-y-3 text-xs text-slate-800">
+            <div class="font-extrabold text-slate-950 text-sm">Cài App PEER-SAFE trên iPhone / iPad (3 chạm):</div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+              <p class="leading-relaxed">Chạm biểu tượng <span class="px-1.5 py-0.5 rounded bg-white border border-sky-300 font-bold text-sky-800">⬆ Chia sẻ</span> ở thanh dưới cùng của Safari.</p>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+              <p class="leading-relaxed">Cuộn xuống chọn <span class="px-1.5 py-0.5 rounded bg-white border border-sky-300 font-bold text-slate-950">＋ Thêm vào MH chính</span> (<em>Add to Home Screen</em>).</p>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+              <p class="leading-relaxed">Chạm <strong>Thêm (Add)</strong> ở góc trên bên phải — biểu tượng <strong>PEER-SAFE</strong> sẽ xuất hiện ngay trên màn hình chính!</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (pwaWaitingPrompt) {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-5 text-center space-y-2">
+            <div class="text-2xl animate-pulse">⏳</div>
+            <div class="font-bold text-sm text-slate-950">Đang chuẩn bị trình tải App tự động...</div>
+            <p class="text-xs text-slate-600">Vui lòng chờ 1–2 giây để trình duyệt kích hoạt gói cài đặt PEER-SAFE.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const httpNote = !env.isSecureContext
+        ? `<div class="rounded-2xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 leading-relaxed">
+             <strong>Lưu ý mạng WiFi nội bộ (HTTP):</strong> Để trình duyệt tự bật nút cài đặt 1 chạm, hãy dùng link <strong>Online (HTTPS)</strong>. Bạn vẫn có thể thêm lối tắt thủ công ngay bên dưới.
+           </div>`
+        : '';
+
+      body.innerHTML = `
+        ${httpNote}
+        <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 space-y-2.5 text-xs text-slate-800">
+          <div class="font-extrabold text-slate-950 text-sm">Cài đặt PEER-SAFE về màn hình chính:</div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
+            <p class="leading-relaxed">Chạm menu trình duyệt <span class="px-1.5 py-0.5 rounded bg-white border border-sky-300 font-bold">⋮</span> (góc trên bên phải Chrome / Edge).</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>
+            <p class="leading-relaxed">Chọn <strong>Cài đặt ứng dụng</strong> (<em>Install app</em>) hoặc <strong>Thêm vào màn hình chính</strong> → bấm <strong>Cài đặt</strong>.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPwaInstallModal(autoTriggered) {
+      const modal = document.getElementById('pwaInstallModal');
+      if (!modal) return;
+      const env = detectPwaEnv();
+      if (autoTriggered && env.isStandalone) {
+        clearInstallParamFromUrl();
+        return;
+      }
+
+      modal.classList.remove('hidden');
+      if (pwaWaitingTimer) {
+        clearTimeout(pwaWaitingTimer);
+        pwaWaitingTimer = null;
+      }
+
+      const hasPrompt = Boolean(getDeferredInstallPrompt());
+      if (!hasPrompt && !env.isIos && !env.isInAppBrowser && !env.isStandalone && env.isSecureContext) {
+        pwaWaitingPrompt = true;
+        pwaWaitingTimer = setTimeout(() => {
+          pwaWaitingPrompt = false;
+          renderPwaInstallBody();
+        }, 2600);
       } else {
-        alert('Để cài đặt Web App: Hãy chọn menu trình duyệt (3 chấm hoặc nút Share) rồi chọn "Thêm vào màn hình chính" (Add to Home Screen).');
+        pwaWaitingPrompt = false;
+      }
+
+      renderPwaInstallBody();
+
+      if (autoTriggered && hasPrompt && !pwaAutoAttempted) {
+        pwaAutoAttempted = true;
+        setTimeout(() => {
+          invokeNativePwaPrompt();
+        }, 250);
       }
     }
+
+    function closePwaInstallModal() {
+      const modal = document.getElementById('pwaInstallModal');
+      if (modal) modal.classList.add('hidden');
+      clearInstallParamFromUrl();
+    }
+
+    function triggerPwaInstall() {
+      if (getDeferredInstallPrompt()) {
+        invokeNativePwaPrompt();
+      } else {
+        openPwaInstallModal(false);
+      }
+    }
+
+    window.addEventListener('peersafe-pwa-ready', () => {
+      pwaWaitingPrompt = false;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.innerText = 'Tải App ngay';
+      const modal = document.getElementById('pwaInstallModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        renderPwaInstallBody();
+        if (isInstallRequestFromUrl() && !pwaAutoAttempted) {
+          pwaAutoAttempted = true;
+          setTimeout(() => {
+            invokeNativePwaPrompt();
+          }, 250);
+        }
+      }
+    });
+
+    window.addEventListener('peersafe-pwa-installed', () => {
+      const banner = document.getElementById('pwaBanner');
+      if (banner) banner.style.display = 'none';
+      const modal = document.getElementById('pwaInstallModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        renderPwaInstallBody();
+      }
+    });
 
     function toggleAdminModal() {
       alert('Cổng Quản trị dành cho Giáo viên tư vấn và Ban nghiên cứu đề tài PEER-SAFE. Liên hệ Tổ tư vấn để lấy tài khoản kiểm tra số liệu thực nghiệm.');
@@ -3459,10 +3820,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
+      if (detectPwaEnv().isStandalone) {
+        const banner = document.getElementById('pwaBanner');
+        if (banner) banner.style.display = 'none';
+      }
+
       // Tự động bật Modal QR nếu có tham số showQr=1
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('showQr') === '1') {
         setTimeout(openMobileQrModal, 400);
+      }
+
+      // Tự động mở trình cài Web App khi học sinh quét mã QR (?install=1 hoặc /install)
+      if (isInstallRequestFromUrl()) {
+        setTimeout(() => openPwaInstallModal(true), 250);
       }
     });
   </script>

@@ -52,7 +52,7 @@ function createApp() {
       res.sendFile(path.join(env.frontendDir, filename));
     };
 
-    app.get(['/', '/index.html', '/Trang_Web_PEER_SAFE_Hoc_Sinh.html'], sendFe('index.html'));
+    app.get(['/', '/index.html', '/install', '/Trang_Web_PEER_SAFE_Hoc_Sinh.html'], sendFe('index.html'));
     app.get(['/admin', '/gv', '/admin.html', '/Trang_Web_PEER_SAFE_Quan_Tri_GV.html'], sendFe('admin.html'));
     app.get(['/qr', '/standee', '/standee.html', '/Standee_QR_Trang_Web_PEER_SAFE_A4.html'], sendFe('standee.html'));
 
