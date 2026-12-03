@@ -1,17 +1,11 @@
-const CACHE_NAME = 'peersafe-v2.9';
+const CACHE_NAME = 'peersafe-v3.0';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/admin.html',
-  '/standee.html',
   '/config.js',
   '/manifest.json',
   '/icon.svg',
-  '/icon_peersafe_192.png',
-  '/icon_peersafe.png',
-  '/logo_peersafe.png',
-  '/hero_students.jpg',
-  '/QR_Trang_Web_PEER_SAFE.svg'
+  '/icon_peersafe_192.png'
 ];
 
 self.addEventListener('install', (event) => {

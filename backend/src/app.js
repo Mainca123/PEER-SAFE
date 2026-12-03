@@ -56,6 +56,18 @@ function createApp() {
     app.get(['/admin', '/gv', '/admin.html', '/Trang_Web_PEER_SAFE_Quan_Tri_GV.html'], sendFe('admin.html'));
     app.get(['/qr', '/standee', '/standee.html', '/Standee_QR_Trang_Web_PEER_SAFE_A4.html'], sendFe('standee.html'));
 
+    app.get('/sw.js', (req, res) => {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Service-Worker-Allowed', '/');
+      res.sendFile(path.join(env.frontendDir, 'sw.js'));
+    });
+
+    app.get('/manifest.json', (req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.type('application/manifest+json; charset=utf-8');
+      res.sendFile(path.join(env.frontendDir, 'manifest.json'));
+    });
+
     app.use(
       express.static(env.frontendDir, {
         index: 'index.html',
