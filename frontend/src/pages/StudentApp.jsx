@@ -10,8 +10,7 @@ import {
   QrCode,
   KeyRound,
   UserCheck,
-  Download,
-  X
+  Download
 } from 'lucide-react';
 import HomeView from '../components/HomeView';
 import LearnView from '../components/LearnView';
@@ -92,13 +91,6 @@ export default function StudentApp({ onNavigate }) {
   const [canOneTapInstall, setCanOneTapInstall] = useState(() =>
     Boolean(getDeferredInstallPrompt())
   );
-  const [pwaBannerDismissed, setPwaBannerDismissed] = useState(() => {
-    try {
-      return sessionStorage.getItem('peersafe_pwa_banner_dismissed') === '1';
-    } catch {
-      return false;
-    }
-  });
   const [installModalOpen, setInstallModalOpen] = useState(() => {
     const fromQr = isInstallRequestFromUrl();
     const standalone = detectPwaEnv().isStandalone;
@@ -167,13 +159,6 @@ export default function StudentApp({ onNavigate }) {
       }
     }
     setInstallModalOpen(true);
-  };
-
-  const dismissPwaBanner = () => {
-    setPwaBannerDismissed(true);
-    try {
-      sessionStorage.setItem('peersafe_pwa_banner_dismissed', '1');
-    } catch {}
   };
 
   useEffect(() => {
@@ -460,48 +445,6 @@ export default function StudentApp({ onNavigate }) {
 
         {/* Active View Container (Fluid across wide/ultrawide screens, aligned with header) */}
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-6">
-          {/* Smart 1-Tap Web App Install Strip on Home (non-intrusive, dismissible) */}
-          {activeTab === 'home' && !isPwaInstalled && !pwaBannerDismissed && (canOneTapInstall || isMobile) && (
-            <div className="mb-4 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-teal-600 text-white px-3.5 py-2.5 shadow-md shadow-sky-600/20 flex items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-white p-1 shrink-0 flex items-center justify-center shadow-sm">
-                  <img
-                    src="/icon_peersafe_192.png"
-                    alt="PEER-SAFE"
-                    className="w-full h-full object-contain rounded-lg"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <div className="font-heading font-extrabold text-xs sm:text-sm leading-tight truncate">
-                    Cài PEER-SAFE ra màn hình chính
-                  </div>
-                  <div className="text-[11px] text-sky-100 truncate">
-                    {canOneTapInstall
-                      ? 'Sẵn sàng cài 1 chạm • Không cần tải file APK'
-                      : 'Mở toàn màn hình như App thật • Không cần APK'}
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleInstallAction}
-                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 font-extrabold text-xs shadow-sm transition active:scale-[0.98]"
-                >
-                  {canOneTapInstall ? 'Cài ngay' : 'Hướng dẫn'}
-                </button>
-                <button
-                  type="button"
-                  onClick={dismissPwaBanner}
-                  className="p-1.5 rounded-lg text-sky-100 hover:bg-white/15 transition"
-                  aria-label="Ẩn thông báo cài App"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-
           {activeTab === 'home' && (
             <HomeView
               learnDone={learnDone}
