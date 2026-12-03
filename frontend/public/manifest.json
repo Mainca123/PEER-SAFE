@@ -11,6 +11,7 @@
   "background_color": "#dbeafe",
   "theme_color": "#0284c7",
   "lang": "vi",
+  "prefer_related_applications": false,
   "categories": ["education", "lifestyle"],
   "icons": [
     {

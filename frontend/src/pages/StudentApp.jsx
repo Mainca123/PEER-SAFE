@@ -10,7 +10,8 @@ import {
   QrCode,
   KeyRound,
   UserCheck,
-  Download
+  Download,
+  X
 } from 'lucide-react';
 import HomeView from '../components/HomeView';
 import LearnView from '../components/LearnView';
@@ -25,7 +26,9 @@ import { useDeviceMode } from '../context/DeviceContext';
 import {
   clearInstallParamFromUrl,
   detectPwaEnv,
-  isInstallRequestFromUrl
+  getDeferredInstallPrompt,
+  isInstallRequestFromUrl,
+  promptNativePwaInstall
 } from '../utils/pwa';
 import {
   STORAGE_KEYS,
@@ -86,10 +89,20 @@ export default function StudentApp({ onNavigate }) {
   const [activeTab, setActiveTab] = useState('home');
   const [qrOpen, setQrOpen] = useState(false);
   const [isPwaInstalled, setIsPwaInstalled] = useState(() => detectPwaEnv().isStandalone);
-  const [installModalState, setInstallModalState] = useState(() => {
+  const [canOneTapInstall, setCanOneTapInstall] = useState(() =>
+    Boolean(getDeferredInstallPrompt())
+  );
+  const [pwaBannerDismissed, setPwaBannerDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem('peersafe_pwa_banner_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [installModalOpen, setInstallModalOpen] = useState(() => {
     const fromQr = isInstallRequestFromUrl();
     const standalone = detectPwaEnv().isStandalone;
-    return { open: fromQr && !standalone, autoTriggered: fromQr };
+    return fromQr && !standalone;
   });
 
   const [studentCode, setStudentCode] = useState(
@@ -127,10 +140,41 @@ export default function StudentApp({ onNavigate }) {
     if (isInstallRequestFromUrl() && detectPwaEnv().isStandalone) {
       clearInstallParamFromUrl();
     }
-    const onInstalled = () => setIsPwaInstalled(true);
+    const onReady = () => setCanOneTapInstall(Boolean(getDeferredInstallPrompt()));
+    const onInstalled = () => {
+      setCanOneTapInstall(false);
+      setIsPwaInstalled(true);
+    };
+    window.addEventListener('peersafe-pwa-ready', onReady);
     window.addEventListener('peersafe-pwa-installed', onInstalled);
-    return () => window.removeEventListener('peersafe-pwa-installed', onInstalled);
+    return () => {
+      window.removeEventListener('peersafe-pwa-ready', onReady);
+      window.removeEventListener('peersafe-pwa-installed', onInstalled);
+    };
   }, []);
+
+  const handleInstallAction = async () => {
+    triggerHaptic();
+    if (getDeferredInstallPrompt()) {
+      const res = await promptNativePwaInstall();
+      setCanOneTapInstall(Boolean(getDeferredInstallPrompt()));
+      if (res.outcome === 'accepted') {
+        setIsPwaInstalled(true);
+        return;
+      }
+      if (res.outcome === 'dismissed') {
+        return;
+      }
+    }
+    setInstallModalOpen(true);
+  };
+
+  const dismissPwaBanner = () => {
+    setPwaBannerDismissed(true);
+    try {
+      sessionStorage.setItem('peersafe_pwa_banner_dismissed', '1');
+    } catch {}
+  };
 
   useEffect(() => {
     scrollToTopInstant();
@@ -268,11 +312,11 @@ export default function StudentApp({ onNavigate }) {
           {!isPwaInstalled && (
             <button
               type="button"
-              onClick={() => setInstallModalState({ open: true, autoTriggered: false })}
+              onClick={handleInstallAction}
               className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-bold text-[11px] shadow-sm flex items-center justify-center gap-1.5 transition"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>Tải App về máy</span>
+              <span>{canOneTapInstall ? 'Cài App ngay (1 chạm)' : 'Cài App về máy'}</span>
             </button>
           )}
 
@@ -382,12 +426,12 @@ export default function StudentApp({ onNavigate }) {
                   {!isPwaInstalled && (
                     <button
                       type="button"
-                      onClick={() => setInstallModalState({ open: true, autoTriggered: false })}
+                      onClick={handleInstallAction}
                       className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm transition"
-                      title="Tải App PEER-SAFE về máy"
+                      title="Cài Web App PEER-SAFE về màn hình chính"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Tải App</span>
+                      <span>Cài App</span>
                     </button>
                   )}
                   <button
@@ -416,6 +460,48 @@ export default function StudentApp({ onNavigate }) {
 
         {/* Active View Container (Fluid across wide/ultrawide screens, aligned with header) */}
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-6">
+          {/* Smart 1-Tap Web App Install Strip on Home (non-intrusive, dismissible) */}
+          {activeTab === 'home' && !isPwaInstalled && !pwaBannerDismissed && (canOneTapInstall || isMobile) && (
+            <div className="mb-4 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-teal-600 text-white px-3.5 py-2.5 shadow-md shadow-sky-600/20 flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-white p-1 shrink-0 flex items-center justify-center shadow-sm">
+                  <img
+                    src="/icon_peersafe_192.png"
+                    alt="PEER-SAFE"
+                    className="w-full h-full object-contain rounded-lg"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-heading font-extrabold text-xs sm:text-sm leading-tight truncate">
+                    Cài PEER-SAFE ra màn hình chính
+                  </div>
+                  <div className="text-[11px] text-sky-100 truncate">
+                    {canOneTapInstall
+                      ? 'Sẵn sàng cài 1 chạm • Không cần tải file APK'
+                      : 'Mở toàn màn hình như App thật • Không cần APK'}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleInstallAction}
+                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 font-extrabold text-xs shadow-sm transition active:scale-[0.98]"
+                >
+                  {canOneTapInstall ? 'Cài ngay' : 'Hướng dẫn'}
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissPwaBanner}
+                  className="p-1.5 rounded-lg text-sky-100 hover:bg-white/15 transition"
+                  aria-label="Ẩn thông báo cài App"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'home' && (
             <HomeView
               learnDone={learnDone}
@@ -496,11 +582,10 @@ export default function StudentApp({ onNavigate }) {
         onNavigateStandee={() => onNavigate('/qr')}
       />
 
-      {/* PWA AUTO-INSTALL MODAL (TRIGGERED BY QR ?install=1 OR TẢI APP BUTTON) */}
+      {/* PWA INSTALL MODAL (TRIGGERED BY QR ?install=1 OR CÀI APP BUTTON) */}
       <PwaInstallModal
-        open={installModalState.open}
-        autoTriggered={installModalState.autoTriggered}
-        onClose={() => setInstallModalState({ open: false, autoTriggered: false })}
+        open={installModalOpen}
+        onClose={() => setInstallModalOpen(false)}
         onInstalled={() => setIsPwaInstalled(true)}
       />
     </div>

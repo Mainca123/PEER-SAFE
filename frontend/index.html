@@ -19,6 +19,7 @@
     (function () {
       window.__peersafePwa = {
         deferredPrompt: null,
+        swReady: false,
         installed:
           (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
           window.navigator.standalone === true
@@ -33,6 +34,15 @@
         window.__peersafePwa.installed = true;
         window.dispatchEvent(new CustomEvent('peersafe-pwa-installed'));
       });
+      if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker
+          .register('/sw.js', { updateViaCache: 'none' })
+          .then(function () {
+            window.__peersafePwa.swReady = true;
+            window.dispatchEvent(new CustomEvent('peersafe-sw-ready'));
+          })
+          .catch(function () {});
+      }
     })();
   </script>
 

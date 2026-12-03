@@ -95,11 +95,10 @@ export default function QrModal({ open, onClose, onNavigateStandee }) {
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">
             <Download className="w-3.5 h-3.5" />
-            <span>Tự động mở trình cài Web App về máy</span>
+            <span>Cài Web App 1 chạm (Android) • 3 chạm (iPhone)</span>
           </div>
           <p className="text-xs text-slate-700 leading-relaxed">
-            Mở <strong className="text-sky-800">Camera điện thoại</strong> hoặc{' '}
-            <strong className="text-sky-800">Zalo</strong> để quét mã và tải App PEER-SAFE về màn hình chính:
+            Mở <strong className="text-sky-800">Camera điện thoại</strong> (khuyên dùng để mở thẳng Chrome / Safari) quét mã để cài App PEER-SAFE:
           </p>
         </div>
 

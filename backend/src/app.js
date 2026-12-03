@@ -75,6 +75,18 @@ function createApp() {
       sendSpa
     );
 
+    app.get('/sw.js', (req, res) => {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Service-Worker-Allowed', '/');
+      res.sendFile(path.join(staticFrontendDir, 'sw.js'));
+    });
+
+    app.get('/manifest.json', (req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.type('application/manifest+json; charset=utf-8');
+      res.sendFile(path.join(staticFrontendDir, 'manifest.json'));
+    });
+
     app.use(
       express.static(staticFrontendDir, {
         index: 'index.html',

@@ -91,14 +91,14 @@ export default function StandeePage({ onNavigate }) {
 
         <div className="space-y-2">
           <h1 className="font-heading text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
-            QUÉT MÃ QR TẢI APP WEB
+            QUÉT MÃ QR CÀI WEB APP
           </h1>
           <p className="text-sm sm:text-base text-sky-800 font-semibold">
-            Tự động cài đặt PEER-SAFE về điện thoại • Học an toàn – Chơi thông minh – Sống bản lĩnh
+            Cài nhanh PEER-SAFE về màn hình chính • Không cần tải APK • Không tốn bộ nhớ
           </p>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-extrabold">
             <Download className="w-3.5 h-3.5" />
-            <span>Quét bằng Camera hoặc Zalo → Cài App 1 chạm (Android &amp; iPhone)</span>
+            <span>Khuyên dùng Camera điện thoại → Mở thẳng Chrome (Android) / Safari (iPhone)</span>
           </div>
         </div>
 
