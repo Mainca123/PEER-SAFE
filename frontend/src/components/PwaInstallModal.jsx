@@ -173,7 +173,7 @@ export default function PwaInstallModal({ open, onClose, onInstalled }) {
           <div className="w-15 h-15 sm:w-16 sm:h-16 rounded-2xl bg-sky-50 border-2 border-sky-300 p-2 shadow-md shrink-0 flex items-center justify-center">
             <img
               src="/icon_peersafe_192.png"
-              alt="PEER-SAFE App"
+              alt="Kết nối an toàn số App"
               className="w-11 h-11 sm:w-12 sm:h-12 object-contain rounded-xl"
             />
           </div>
@@ -183,7 +183,7 @@ export default function PwaInstallModal({ open, onClose, onInstalled }) {
               <span>Web App chính thức • Không cần tải APK</span>
             </div>
             <h3 className="font-heading font-black text-lg text-slate-950 leading-tight">
-              Cài App PEER-SAFE
+              Cài App Kết nối an toàn số
             </h3>
             <p className="text-xs text-slate-600 font-medium">
               Mở toàn màn hình từ màn hình chính • Nhẹ &amp; bảo mật
@@ -196,10 +196,10 @@ export default function PwaInstallModal({ open, onClose, onInstalled }) {
           <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-center space-y-2.5">
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
             <div className="font-heading font-extrabold text-sm text-emerald-950">
-              PEER-SAFE đã được cài lên thiết bị!
+              Kết nối an toàn số đã được cài lên thiết bị!
             </div>
             <p className="text-xs text-emerald-900 leading-relaxed">
-              Biểu tượng <strong>PEER-SAFE</strong> đã có trên màn hình chính. Bạn có thể mở nhanh như ứng dụng điện thoại bình thường.
+              Biểu tượng <strong>Kết nối an toàn số</strong> đã có trên màn hình chính. Bạn có thể mở nhanh như ứng dụng điện thoại bình thường.
             </p>
             <button
               type="button"
@@ -305,7 +305,7 @@ export default function PwaInstallModal({ open, onClose, onInstalled }) {
               ) : (
                 <>
                   <Download className="w-5 h-5" />
-                  <span>Cài đặt PEER-SAFE ngay (1 chạm)</span>
+                  <span>Cài đặt Kết nối an toàn số ngay (1 chạm)</span>
                 </>
               )}
             </button>
@@ -378,7 +378,7 @@ export default function PwaInstallModal({ open, onClose, onInstalled }) {
                   3
                 </span>
                 <p className="leading-relaxed">
-                  Bấm <strong>Thêm (Add)</strong> ở góc trên phải → biểu tượng <strong>PEER-SAFE</strong> xuất hiện ngay trên màn hình chính!
+                  Bấm <strong>Thêm (Add)</strong> ở góc trên phải → biểu tượng <strong>Kết nối an toàn số</strong> xuất hiện ngay trên màn hình chính!
                 </p>
               </div>
             </div>
@@ -398,7 +398,7 @@ export default function PwaInstallModal({ open, onClose, onInstalled }) {
               Đang kết nối nút cài đặt 1 chạm...
             </div>
             <p className="text-xs text-slate-600">
-              Vui lòng chờ 1–3 giây để trình duyệt sẵn sàng gói Web App PEER-SAFE.
+              Vui lòng chờ 1–3 giây để trình duyệt sẵn sàng gói Web App Kết nối an toàn số.
             </p>
           </div>
         ) : (
@@ -427,7 +427,7 @@ export default function PwaInstallModal({ open, onClose, onInstalled }) {
 
             <div className="rounded-2xl bg-sky-50 border border-sky-200 p-4 space-y-2.5 text-xs text-slate-800">
               <div className="font-extrabold text-slate-950 text-sm">
-                Cài nhanh PEER-SAFE (2 chạm):
+                Cài nhanh Kết nối an toàn số (2 chạm):
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">

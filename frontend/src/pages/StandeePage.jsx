@@ -85,8 +85,8 @@ export default function StandeePage({ onNavigate }) {
 
       <main className="w-full max-w-2xl rounded-3xl bg-white border-2 border-sky-400 shadow-xl p-6 sm:p-10 text-center space-y-6">
         <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-sky-100 border border-sky-300 text-slate-950 text-xs font-extrabold uppercase tracking-wider">
-          <img src="/logo_peersafe.png?v=4" alt="Logo PEER-SAFE" className="w-6 h-6 object-contain" />
-          <span>PEER-SAFE 2.0 • AN TOÀN SỐ HỌC ĐƯỜNG</span>
+          <img src="/logo_peersafe.png?v=4" alt="Logo Kết nối an toàn số" className="w-6 h-6 object-contain" />
+          <span>KẾT NỐI AN TOÀN SỐ • AN TOÀN SỐ HỌC ĐƯỜNG</span>
         </div>
 
         <div className="space-y-2">
@@ -94,7 +94,7 @@ export default function StandeePage({ onNavigate }) {
             QUÉT MÃ QR CÀI WEB APP
           </h1>
           <p className="text-sm sm:text-base text-sky-800 font-semibold">
-            Cài nhanh PEER-SAFE về màn hình chính • Không cần tải APK • Không tốn bộ nhớ
+            Cài nhanh Kết nối an toàn số về màn hình chính • Không cần tải APK • Không tốn bộ nhớ
           </p>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-extrabold">
             <Download className="w-3.5 h-3.5" />
@@ -105,7 +105,7 @@ export default function StandeePage({ onNavigate }) {
         <div className="inline-flex flex-col items-center p-5 bg-white rounded-3xl border-4 border-sky-500 shadow-xl relative">
           <canvas ref={canvasRef} className="block rounded-xl" />
           <div className="absolute inset-0 m-auto w-14 h-14 bg-white rounded-2xl border-2 border-sky-500 shadow flex items-center justify-center p-1.5 pointer-events-none">
-            <img src="/logo_peersafe.png?v=4" alt="PEER-SAFE" className="w-full h-full object-contain" />
+            <img src="/logo_peersafe.png?v=4" alt="Kết nối an toàn số" className="w-full h-full object-contain" />
           </div>
         </div>
 

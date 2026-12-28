@@ -58,7 +58,7 @@ const TAB_META = {
     tone: 'bg-indigo-50 text-indigo-700 border-indigo-200'
   },
   ai: {
-    title: 'Trợ lý SAFE AI',
+    title: 'Trợ lý nhận diện',
     subtitle: 'Cố vấn an toàn số đã kiểm duyệt, không lưu danh tính',
     icon: Bot,
     tone: 'bg-purple-50 text-purple-700 border-purple-200'
@@ -202,7 +202,7 @@ export default function StudentApp({ onNavigate }) {
     { id: 'home', label: 'Trang chủ', icon: Home },
     { id: 'learn', label: 'Học an toàn', icon: BookOpen },
     { id: 'game', label: 'Thử thách', icon: Gamepad2 },
-    { id: 'ai', label: 'Trợ lý AI', icon: Bot },
+    { id: 'ai', label: 'Trợ lý nhận diện', icon: Bot },
     { id: 'scenarios', label: 'Thư viện tình huống', icon: Library },
     { id: 'sos', label: 'Kết nối hỗ trợ', icon: ShieldAlert, urgent: true },
     { id: 'track', label: 'Tiến trình', icon: BarChart3 }
@@ -212,7 +212,7 @@ export default function StudentApp({ onNavigate }) {
     { id: 'home', label: 'Trang chủ', icon: Home },
     { id: 'learn', label: 'Học', icon: BookOpen },
     { id: 'game', label: 'Thử thách', icon: Gamepad2 },
-    { id: 'ai', label: 'Trợ lý AI', icon: Bot },
+    { id: 'ai', label: 'Trợ lý nhận diện', icon: Bot },
     { id: 'sos', label: 'SOS', icon: ShieldAlert, urgent: true },
     { id: 'track', label: 'Tiến trình', icon: BarChart3 }
   ];
@@ -239,13 +239,13 @@ export default function StudentApp({ onNavigate }) {
             <div className="w-10 h-10 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
               <img
                 src="/logo_peersafe.png?v=4"
-                alt="Logo PEER-SAFE"
+                alt="Logo Kết nối an toàn số"
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="min-w-0">
-              <div className="font-heading font-black text-base text-slate-950 leading-tight">
-                PEER-SAFE
+              <div className="font-heading font-black text-sm text-slate-950 leading-tight">
+                Kết nối an toàn số
               </div>
               <div className="text-[10px] font-semibold text-sky-900 truncate">
                 An toàn số học đường
@@ -345,13 +345,13 @@ export default function StudentApp({ onNavigate }) {
                   <div className="w-8 h-8 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
                     <img
                       src="/logo_peersafe.png?v=4"
-                      alt="Logo PEER-SAFE"
+                      alt="Logo Kết nối an toàn số"
                       className="w-full h-full object-contain"
                     />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-heading font-black text-base text-slate-950 leading-tight truncate">
-                      PEER-SAFE
+                    <div className="font-heading font-black text-sm sm:text-base text-slate-950 leading-tight truncate">
+                      Kết nối an toàn số
                     </div>
                     <p className="text-[10.5px] text-slate-600 font-medium truncate">
                       {currentMeta.subtitle}
@@ -413,7 +413,7 @@ export default function StudentApp({ onNavigate }) {
                       type="button"
                       onClick={handleInstallAction}
                       className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm transition"
-                      title="Cài Web App PEER-SAFE về màn hình chính"
+                      title="Cài Web App Kết nối an toàn số về màn hình chính"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Cài App</span>
@@ -508,7 +508,7 @@ export default function StudentApp({ onNavigate }) {
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span className="text-[10px] leading-tight truncate max-w-full px-0.5">
+                  <span className="text-[9.5px] leading-[1.15] text-center max-w-full px-0.5 line-clamp-2">
                     {t.label}
                   </span>
                 </button>

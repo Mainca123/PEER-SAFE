@@ -38,7 +38,7 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
     {
       tab: 'ai',
       num: '03',
-      title: 'Trợ lý AI (Safe AI)',
+      title: 'Trợ lý nhận diện (Safe AI)',
       desc: 'Cố vấn an toàn số đã kiểm duyệt: giải mã chiêu trò bẫy mạng và luyện phản xạ tình huống.',
       badge: 'Hỏi đáp 24/7',
       icon: Bot,
@@ -85,11 +85,11 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500" />
               </span>
-              <span>PEER-SAFE • Nền Tảng An Toàn Số &amp; Can Thiệp Đồng Đẳng</span>
+              <span>Kết nối an toàn số • Nền Tảng Can Thiệp Đồng Đẳng</span>
             </div>
 
             <h1 className="font-heading text-3xl sm:text-5xl xl:text-6xl font-extrabold text-slate-950 tracking-tight leading-[1.08]">
-              Kết nối an toàn
+              Kết nối an toàn số
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-800 via-sky-700 to-teal-700">
                 Lan tỏa sự đồng hành
@@ -141,7 +141,7 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
               <div className="relative overflow-hidden aspect-[4/3] w-full">
                 <img
                   src="/hero_students.jpg?v=2"
-                  alt="Nhóm 4 học sinh PEER-SAFE kết nối an toàn"
+                  alt="Nhóm 4 học sinh Kết nối an toàn số"
                   className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition duration-700"
                 />
                 <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-md border border-sky-300 text-slate-950 text-[11px] font-bold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
@@ -160,7 +160,7 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
                     <span className="w-2.5 h-2.5 rounded-full bg-sky-600 animate-pulse" />
                     <span>TIẾN TRÌNH TRẢI NGHIỆM</span>
                   </span>
-                  <span className="font-mono text-sky-800 font-bold">PEER-SAFE</span>
+                  <span className="text-sky-800 font-bold">Kết nối an toàn số</span>
                 </div>
 
                 <div className="space-y-2.5">
@@ -211,7 +211,7 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
         </div>
       </section>
 
-      {/* PEER-SAFE DIGITAL HUB (6 Modules) */}
+      {/* KẾT NỐI AN TOÀN SỐ HUB (6 Modules) */}
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -219,7 +219,7 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
               Hệ sinh thái đồng đẳng số toàn diện
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-              PEER-SAFE DIGITAL HUB
+              KẾT NỐI AN TOÀN SỐ
             </h2>
           </div>
           <p className="text-xs text-slate-700 max-w-md">

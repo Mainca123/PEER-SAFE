@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "PEER-SAFE – Nền Tảng An Toàn Số Học Đường",
-  "short_name": "PEER-SAFE",
-  "description": "Nền tảng can thiệp đồng đẳng đa tầng PEER-SAFE giúp học sinh THPT nhận diện bẫy thao túng, phòng ngừa bắt cóc trực tuyến và gửi SOS ẩn danh 2 chiều.",
+  "name": "Kết nối an toàn số – Nền Tảng An Toàn Số Học Đường",
+  "short_name": "Kết nối an toàn số",
+  "description": "Nền tảng can thiệp đồng đẳng đa tầng Kết nối an toàn số giúp học sinh THPT nhận diện bẫy thao túng, phòng ngừa bắt cóc trực tuyến và gửi SOS ẩn danh 2 chiều.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

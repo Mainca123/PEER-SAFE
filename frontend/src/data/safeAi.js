@@ -50,7 +50,7 @@ export const AI_KNOWLEDGE_RULES = [
   {
     keys: ['sợ trả thù', 'lộ danh tính', 'sợ mắng', 'sợ bố mẹ', 'tịch thu'],
     reply:
-      'SAFE AI hiểu nỗi lo này. Kênh SOS của PEER-SAFE hoạt động ẩn danh hoàn toàn qua mã Ticket ID, không lưu tên thật. Thầy cô Tổ tư vấn sẽ can thiệp kín đáo theo quy trình SRP-4 để bảo vệ em chứ không trách mắng.'
+      'SAFE AI hiểu nỗi lo này. Kênh SOS của Kết nối an toàn số hoạt động ẩn danh hoàn toàn qua mã Ticket ID, không lưu tên thật. Thầy cô Tổ tư vấn sẽ can thiệp kín đáo theo quy trình SRP-4 để bảo vệ em chứ không trách mắng.'
   },
   {
     keys: ['công an', 'lệnh bắt', 'rửa tiền', 'chuyên án', 'viện kiểm sát'],

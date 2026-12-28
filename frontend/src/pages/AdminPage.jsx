@@ -356,13 +356,13 @@ export default function AdminPage({ onNavigate }) {
               <div className="w-9 h-9 rounded-xl bg-white border border-sky-300 p-1 shadow-sm flex items-center justify-center group-hover:scale-105 transition">
                 <img
                   src="/logo_peersafe.png?v=4"
-                  alt="Logo PEER-SAFE"
+                  alt="Logo Kết nối an toàn số"
                   className="w-full h-full object-contain"
                 />
               </div>
               <div>
                 <div className="font-heading font-black text-base text-slate-950 leading-tight">
-                  PEER-SAFE
+                  Kết nối an toàn số
                 </div>
                 <div className="text-[10.5px] font-semibold text-sky-900">
                   Cổng Quản trị Giáo viên
@@ -391,7 +391,7 @@ export default function AdminPage({ onNavigate }) {
               <div className="w-16 h-16 rounded-2xl bg-sky-50 flex items-center justify-center p-2 mx-auto border border-sky-300 shadow-sm">
                 <img
                   src="/logo_peersafe.png?v=4"
-                  alt="Logo PEER-SAFE"
+                  alt="Logo Kết nối an toàn số"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -479,13 +479,13 @@ export default function AdminPage({ onNavigate }) {
             <div className="w-10 h-10 rounded-xl bg-white border border-sky-300 p-1 shadow-sm shrink-0 flex items-center justify-center">
               <img
                 src="/logo_peersafe.png?v=4"
-                alt="Logo PEER-SAFE"
+                alt="Logo Kết nối an toàn số"
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="min-w-0">
-              <div className="font-heading font-black text-base text-slate-950 leading-tight">
-                PEER-SAFE
+              <div className="font-heading font-black text-sm text-slate-950 leading-tight">
+                Kết nối an toàn số
               </div>
               <div className="text-[10px] font-semibold text-sky-900 truncate">
                 Cổng Quản trị Giáo viên

@@ -77,9 +77,9 @@ export default function QrModal({ open, onClose, onNavigateStandee }) {
       >
         <div className="flex items-center justify-between border-b border-sky-200 pb-3">
           <div className="flex items-center gap-2">
-            <img src="/logo_peersafe.png?v=4" alt="PEER-SAFE" className="w-7 h-7 object-contain" />
+            <img src="/logo_peersafe.png?v=4" alt="Kết nối an toàn số" className="w-7 h-7 object-contain" />
             <h3 className="font-heading font-extrabold text-slate-950 text-sm">
-              Quét Mã QR Tải App PEER-SAFE
+              Quét Mã QR Tải App Kết nối an toàn số
             </h3>
           </div>
           <button
@@ -98,14 +98,14 @@ export default function QrModal({ open, onClose, onNavigateStandee }) {
             <span>Cài Web App 1 chạm (Android) • 3 chạm (iPhone)</span>
           </div>
           <p className="text-xs text-slate-700 leading-relaxed">
-            Mở <strong className="text-sky-800">Camera điện thoại</strong> (khuyên dùng để mở thẳng Chrome / Safari) quét mã để cài App PEER-SAFE:
+            Mở <strong className="text-sky-800">Camera điện thoại</strong> (khuyên dùng để mở thẳng Chrome / Safari) quét mã để cài App Kết nối an toàn số:
           </p>
         </div>
 
         <div className="inline-block p-3 bg-white rounded-2xl border-2 border-sky-400 shadow-md relative">
           <canvas ref={canvasRef} className="rounded-lg block" />
           <div className="absolute inset-0 m-auto w-11 h-11 bg-white rounded-xl border-2 border-sky-500 shadow flex items-center justify-center p-1 pointer-events-none">
-            <img src="/logo_peersafe.png?v=4" alt="PEER-SAFE" className="w-full h-full object-contain" />
+            <img src="/logo_peersafe.png?v=4" alt="Kết nối an toàn số" className="w-full h-full object-contain" />
           </div>
         </div>
 
