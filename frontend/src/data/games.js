@@ -437,6 +437,6 @@ export const SAFE_ACTION_BRANCHES = [
     resultTone: 'emerald',
     resultTitle: '🌟 QUYẾT ĐỊNH XUẤT SẮC 100%!',
     resultBody:
-      'Áp dụng nguyên tắc 3 Không (Không gặp – Không nhận quà – Không giữ bí mật) và chuyển gửi SRP-4 cho Tổ tư vấn giúp dập tắt nguy cơ ngay từ trong trứng nước. Em được cộng 100 điểm kỹ năng!'
+      'Áp dụng nguyên tắc 3 Không (Không gặp – Không nhận quà – Không giữ bí mật) và chuyển gửi QT 4-4 cho Tổ tư vấn giúp dập tắt nguy cơ ngay từ trong trứng nước. Em được cộng 100 điểm kỹ năng!'
   }
 ];

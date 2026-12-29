@@ -41,7 +41,7 @@ import {
 const TAB_META = {
   home: {
     title: 'Trang chủ',
-    subtitle: 'Nền tảng an toàn số & can thiệp đồng đẳng',
+    subtitle: 'Lớp học An toàn số (LH-ATS)',
     icon: Home,
     tone: 'bg-sky-50 text-sky-700 border-sky-200'
   },
@@ -65,19 +65,19 @@ const TAB_META = {
   },
   scenarios: {
     title: 'Thư viện tình huống',
-    subtitle: '15 kịch bản thực tế từ UNICEF, Bộ Công an & Cục ATTT',
+    subtitle: '15 tình huống và cách nhận diện cạm bẫy mạng',
     icon: Library,
     tone: 'bg-amber-50 text-amber-700 border-amber-200'
   },
   sos: {
     title: 'Kết nối hỗ trợ & SOS',
-    subtitle: 'Nguyên tắc đồng hành, quy trình SRP-4 & SOS ẩn danh',
+    subtitle: 'Nguyên tắc đồng hành, quy trình QT 4-4 & SOS ẩn danh',
     icon: ShieldAlert,
     tone: 'bg-rose-50 text-rose-700 border-rose-200'
   },
   track: {
     title: 'Tiến trình cá nhân',
-    subtitle: 'Quản lý mã ẩn danh HS-XXXX & tra cứu hồ sơ SOS',
+    subtitle: 'Mã học tập và tra cứu phản hồi SOS',
     icon: BarChart3,
     tone: 'bg-emerald-50 text-emerald-700 border-emerald-200'
   }
@@ -176,7 +176,7 @@ export default function StudentApp({ onNavigate }) {
   const handleSaveStudentCode = (code) => {
     localStorage.setItem(STORAGE_KEYS.CODE, code);
     setStudentCode(code);
-    syncProgressToServer(code, learnDone, gameScores);
+    return syncProgressToServer(code, learnDone, gameScores);
   };
 
   const handleCompleteTopic = (topicId) => {
@@ -247,8 +247,8 @@ export default function StudentApp({ onNavigate }) {
               <div className="font-heading font-black text-sm text-slate-950 leading-tight">
                 Kết nối an toàn số
               </div>
-              <div className="text-[10px] font-semibold text-sky-900 truncate">
-                An toàn số học đường
+              <div className="text-[10px] font-semibold text-sky-900 leading-tight">
+                Đồng hành công tác chủ nhiệm
               </div>
             </div>
           </button>

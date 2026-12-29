@@ -78,11 +78,10 @@ export default function SafeAiView() {
       <div className="p-4 rounded-2xl bg-purple-50 border border-purple-300 text-xs text-slate-800 flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 text-purple-700 shrink-0 mt-0.5" />
         <div>
-          <strong className="text-purple-900">Yêu cầu an toàn đối với SAFE AI:</strong>
+          <strong className="text-purple-900">Trợ lý nhận diện tình huống</strong>
           <p className="mt-0.5 leading-relaxed">
-            Không cho AI tự chẩn đoán học sinh là nạn nhân hay xác định một người là tội phạm.
-            Không yêu cầu nhập tên thật, địa chỉ, số điện thoại, hình ảnh riêng tư. AI chỉ sử dụng
-            tình huống giả định đã kiểm duyệt và luôn kết nối đến người hỗ trợ thật.
+            Trợ lý trả lời theo kịch bản và không thay thế thầy cô, Tổ Tư vấn học đường hay công an.
+            Không nhập thông tin cá nhân. Khi nguy hiểm, báo ngay cho người lớn và gọi 111 hoặc 113.
           </p>
         </div>
       </div>

@@ -37,13 +37,13 @@ services:
       CORS_ORIGIN: "*"
       SERVE_FRONTEND: "true"
       ADMIN_USER: ${ADMIN_USER:-admin}
-      ADMIN_PASS: ${ADMIN_PASS:-PeerSafe@2026}
+      ADMIN_PASS: ${ADMIN_PASS:-}
       GVCN_USER: ${GVCN_USER:-gvcn}
-      GVCN_PASS: ${GVCN_PASS:-TuVan@2026}
-      AMBASSADOR_CODES: ${AMBASSADOR_CODES:-DAISU2026,SAFEPEER}
-      JWT_SECRET: ${JWT_SECRET:-replace-with-32-char-jwt-secret}
+      GVCN_PASS: ${GVCN_PASS:-}
+      AMBASSADOR_CODES: ${AMBASSADOR_CODES:-}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_EXPIRY_DAYS: ${JWT_EXPIRY_DAYS:-7}
-      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-replace-with-32-char-aes-key}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?Set DATA_ENCRYPTION_KEY in .env}
 
 volumes:
   peersafe_mysqldata:

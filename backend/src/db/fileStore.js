@@ -46,8 +46,15 @@ class FileStore {
   }
 
   async saveReport(report) {
+    const previous = this.state.reports[report.code];
     this.state.reports[report.code] = report;
-    this._persist();
+    try {
+      this._persist();
+    } catch (error) {
+      if (previous) this.state.reports[report.code] = previous;
+      else delete this.state.reports[report.code];
+      throw error;
+    }
   }
 
   async deleteReport(code) {

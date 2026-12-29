@@ -1,8 +1,8 @@
 {
-  "name": "peer-safe",
+  "name": "ketnoiantoanso",
   "version": "2.0.0",
   "private": true,
-  "description": "PEER-SAFE 2.0 – Nền tảng can thiệp đồng đẳng đa tầng (tách biệt Frontend & Backend Node.js Express + MySQL/TiDB Cloud)",
+  "description": "Kết nối an toàn số – Lớp học An toàn số (tách biệt Frontend & Backend Node.js Express + MySQL/TiDB Cloud)",
   "scripts": {
     "install:backend": "npm --prefix backend install",
     "install:frontend": "npm --prefix frontend install",

@@ -48,7 +48,7 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
       tab: 'scenarios',
       num: '04',
       title: 'Thư viện Tình huống',
-      desc: 'Ngân hàng 15 kịch bản thực tế từ UNICEF, Bộ Công an & Cục ATTT kèm phân tích hành vi.',
+      desc: '15 tình huống thực tế giúp em nhận biết thủ đoạn và chọn cách xử lý an toàn.',
       badge: '15 kịch bản',
       icon: Library,
       tone: 'bg-amber-50 text-amber-800 border-amber-200'
@@ -57,8 +57,8 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
       tab: 'sos',
       num: '05',
       title: 'Kết nối hỗ trợ & SOS',
-      desc: 'Quy tắc đồng hành bạn bè, quy trình SRP-4 và Nút SOS ẩn danh 2 chiều mã hóa AES-256.',
-      badge: 'Bảo mật 100%',
+      desc: 'Đồng hành cùng bạn theo QT 4-4, gửi SOS và tra cứu phản hồi riêng từ thầy cô.',
+      badge: 'Không cần tên thật',
       icon: ShieldAlert,
       tone: 'bg-rose-50 text-rose-800 border-rose-200'
     },
@@ -66,7 +66,7 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
       tab: 'track',
       num: '06',
       title: 'Tiến trình (Safe Track)',
-      desc: 'Quản lý mã học sinh ẩn danh HS-XXXX, điểm kỹ năng, huy hiệu và tra cứu mã Ticket SOS.',
+      desc: 'Quản lý mã học sinh ẩn danh HS-XXXX, điểm kỹ năng, huy hiệu và tra cứu phản hồi SOS.',
       badge: 'Tra cứu ẩn danh',
       icon: BarChart3,
       tone: 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -85,10 +85,10 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500" />
               </span>
-              <span>Kết nối an toàn số • Nền Tảng Can Thiệp Đồng Đẳng</span>
+              <span>Kết nối an toàn số • Xóa rào cản im lặng và phòng tránh cạm bẫy mạng</span>
             </div>
 
-            <h1 className="font-heading text-3xl sm:text-5xl xl:text-6xl font-extrabold text-slate-950 tracking-tight leading-[1.08]">
+            <h1 className="font-heading text-3xl sm:text-[4.8vw] lg:text-[3.62vw] xl:text-[clamp(44px,3.5vw,54px)] font-extrabold text-slate-950 tracking-tight leading-[1.08]">
               Kết nối an toàn số
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-800 via-sky-700 to-teal-700">
@@ -101,9 +101,8 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
                 Cùng nhau xây dựng môi trường học đường an toàn, tích cực và không bắt nạt!
               </p>
               <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                Học an toàn – Chơi thông minh – Sống bản lĩnh. Nền tảng số can thiệp đồng đẳng đa
-                tầng tích hợp công nghệ nhằm trang bị năng lực tự vệ, nhận diện bẫy thao túng tâm
-                lý và ngăn chặn nguy cơ bắt cóc trực tuyến ở học sinh THPT.
+                Học sinh khối 10 Trường PTDT Nội trú THCS và THPT Bắc Hà cùng nhận diện cạm bẫy mạng,
+                luyện cách tự bảo vệ và kết nối với thầy cô khi cần giúp đỡ.
               </p>
             </div>
 
@@ -125,12 +124,12 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
                 <div className="text-[11px] text-slate-700 font-medium">Không cần tên thật</div>
               </div>
               <div className="bg-white/95 p-3 rounded-2xl border border-sky-200 shadow-sm">
-                <div className="text-base sm:text-xl font-black text-purple-800">03 Game</div>
+                <div className="text-base sm:text-xl font-black text-purple-800">03 trò chơi</div>
                 <div className="text-[11px] text-slate-700 font-medium">Luyện phản xạ</div>
               </div>
               <div className="bg-white/95 p-3 rounded-2xl border border-sky-200 shadow-sm">
-                <div className="text-base sm:text-xl font-black text-emerald-800">SRP-4</div>
-                <div className="text-[11px] text-slate-700 font-medium">Quy trình can thiệp</div>
+                <div className="text-base sm:text-xl font-black text-emerald-800">QT 4-4</div>
+                <div className="text-[11px] text-slate-700 font-medium">Quy trình hỗ trợ</div>
               </div>
             </div>
           </div>
@@ -216,15 +215,16 @@ export default function HomeView({ learnDone, gameScores, onSelectTab }) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
-              Hệ sinh thái đồng đẳng số toàn diện
+              Lớp học An toàn số – 4 Không gian bảo vệ (LH-ATS)
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
               KẾT NỐI AN TOÀN SỐ
             </h2>
           </div>
           <p className="text-xs text-slate-700 max-w-md">
-            Chạm vào từng phân hệ để bắt đầu học, chơi mê cung phản xạ, hỏi đáp SAFE AI hoặc gửi
-            SOS ẩn danh.
+            Lớp học, ký túc xá, không gian mạng và gia đình cùng bảo vệ em. Xem{' '}
+            <a className="underline font-bold" target="_blank" rel="noreferrer" href="https://shining-haddock-jer2t.ship.place/">cẩm nang</a> và{' '}
+            <a className="underline font-bold" target="_blank" rel="noreferrer" href="https://mire-cuckoo-hlavz.ship.place/">15 thẻ phản xạ</a>.
           </p>
         </div>
 

@@ -66,6 +66,7 @@ class MysqlStore {
         evidence_name_enc VARCHAR(512),
         student_code VARCHAR(32) DEFAULT 'AN-DANH',
         date_str VARCHAR(32) NOT NULL,
+        risk_level TINYINT NULL,
         step TINYINT NOT NULL DEFAULT 1,
         status VARCHAR(160) NOT NULL,
         note_enc TEXT,
@@ -74,6 +75,16 @@ class MysqlStore {
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
+
+    // Existing installations keep their history; a missing assessment is not "level 1".
+    const [columns] = await this.pool.query("SHOW COLUMNS FROM sos_reports LIKE 'risk_level'");
+    if (!columns.length) {
+      try {
+        await this.pool.query('ALTER TABLE sos_reports ADD COLUMN risk_level TINYINT NULL');
+      } catch (err) {
+        if (err.code !== 'ER_DUP_FIELDNAME') throw err;
+      }
+    }
 
     await this.pool.query(`
       CREATE TABLE IF NOT EXISTS student_progress (
@@ -109,6 +120,7 @@ class MysqlStore {
       evidenceName: row.evidence_name_enc || '',
       studentCode: row.student_code || 'AN-DANH',
       date: row.date_str,
+      riskLevel: row.risk_level == null ? null : Number(row.risk_level),
       step: Number(row.step) || 1,
       status: row.status,
       note: row.note_enc || '',
@@ -136,13 +148,14 @@ class MysqlStore {
   async saveReport(report) {
     await this.pool.query(
       `INSERT INTO sos_reports
-        (code, category, content_enc, evidence_image_enc, evidence_name_enc, student_code, date_str, step, status, note_enc, cipher)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (code, category, content_enc, evidence_image_enc, evidence_name_enc, student_code, date_str, risk_level, step, status, note_enc, cipher)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
         category = VALUES(category),
         content_enc = VALUES(content_enc),
         evidence_image_enc = VALUES(evidence_image_enc),
         evidence_name_enc = VALUES(evidence_name_enc),
+        risk_level = VALUES(risk_level),
         step = VALUES(step),
         status = VALUES(status),
         note_enc = VALUES(note_enc)`,
@@ -154,6 +167,7 @@ class MysqlStore {
         report.evidenceName || '',
         report.studentCode || 'AN-DANH',
         report.date,
+        report.riskLevel ?? null,
         report.step || 1,
         report.status,
         report.note || '',

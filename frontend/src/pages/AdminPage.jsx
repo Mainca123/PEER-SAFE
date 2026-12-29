@@ -45,17 +45,17 @@ function downloadCsvFile(filename, csvContent) {
 }
 
 const AMBASSADORS = [
-  { id: 1, code: 'ĐS-01', studentCode: 'HS-0001', title: 'Đại sứ ĐS-01', role: 'Hạt nhân NCKH • Phụ trách Tổ 1', highlight: true },
-  { id: 2, code: 'ĐS-02', studentCode: 'HS-0002', title: 'Đại sứ ĐS-02', role: 'Hạt nhân NCKH • Hỗ trợ Web App Tổ 1', highlight: true },
-  { id: 3, code: 'ĐS-03', studentCode: 'HS-0008', title: 'Đại sứ ĐS-03', role: 'Đại sứ Tổ 2 • Sơ cứu cảm xúc', highlight: false },
-  { id: 4, code: 'ĐS-04', studentCode: 'HS-0015', title: 'Đại sứ ĐS-04', role: 'Đại sứ Tổ 3 • Điều phối 15 Thẻ vi mô', highlight: false },
-  { id: 5, code: 'ĐS-05', studentCode: 'HS-0021', title: 'Đại sứ ĐS-05', role: 'Đại sứ Tổ 4 • Kết nối Tổ tư vấn', highlight: false },
-  { id: 6, code: 'ĐS-06', studentCode: 'HS-0027', title: 'Đại sứ ĐS-06', role: 'Đại sứ Khu Nội trú • Giám sát an toàn', highlight: false }
+  { id: 1, code: 'CTV-01', studentCode: 'HS-0001', title: 'Cộng tác viên 01', role: 'Tổ 1 • Lắng nghe và hỗ trợ bạn', highlight: true },
+  { id: 2, code: 'CTV-02', studentCode: 'HS-0002', title: 'Cộng tác viên 02', role: 'Tổ 1 • Hướng dẫn sử dụng SOS', highlight: true },
+  { id: 3, code: 'CTV-03', studentCode: 'HS-0008', title: 'Cộng tác viên 03', role: 'CTV Tổ 2 • Sơ cứu cảm xúc', highlight: false },
+  { id: 4, code: 'CTV-04', studentCode: 'HS-0015', title: 'Cộng tác viên 04', role: 'CTV Tổ 3 • Điều phối 15 Thẻ vi mô', highlight: false },
+  { id: 5, code: 'CTV-05', studentCode: 'HS-0021', title: 'Cộng tác viên 05', role: 'CTV Tổ 4 • Kết nối Tổ tư vấn', highlight: false },
+  { id: 6, code: 'CTV-06', studentCode: 'HS-0027', title: 'Cộng tác viên 06', role: 'Ký túc xá • Kết nối giáo viên trực', highlight: false }
 ];
 
 const ADMIN_TAB_META = {
   1: {
-    title: 'Hộp thư SOS & SRP-4',
+    title: 'Hộp thư SOS & QT 4-4',
     subtitle: 'Tổ Tư Vấn Tâm Lý Học Đường • Điều phối bảo vệ ẩn danh',
     icon: ShieldAlert,
     tone: 'bg-rose-50 text-rose-700 border-rose-200'
@@ -67,8 +67,8 @@ const ADMIN_TAB_META = {
     tone: 'bg-teal-50 text-teal-700 border-teal-200'
   },
   4: {
-    title: 'Đại sứ SafePeer',
-    subtitle: 'Mạng lưới 6 đại sứ đồng đẳng nòng cốt tại trường',
+    title: 'Cộng tác viên An toàn số',
+    subtitle: '06 học sinh nòng cốt hỗ trợ bạn tại lớp và ký túc xá',
     icon: Users,
     tone: 'bg-sky-50 text-sky-700 border-sky-200'
   },
@@ -216,40 +216,33 @@ export default function AdminPage({ onNavigate }) {
     setIsAuth(false);
   };
 
-  const updateStep = async (code, step) => {
-    const statusMap = {
-      1: 'Đã tiếp nhận',
-      2: 'Đang đánh giá rủi ro',
-      3: 'Đang ổn định cảm xúc, hỗ trợ em',
-      4: 'Đã báo cáo chuyển cấp xử lý'
-    };
-    const nextNote = noteDrafts[code] ?? reports[code]?.note ?? '';
-    setReports((prev) => ({
-      ...prev,
-      [code]: { ...prev[code], step, status: statusMap[step], note: nextNote }
-    }));
+  const saving = useRef(new Set());
+  const [pending, setPending] = useState({});
+  const saveReport = async (code, changes) => {
+    if (saving.current.has(code)) return;
+    saving.current.add(code);
+    setPending(prev => ({ ...prev, [code]: true }));
     try {
-      await authFetch('/api/reports/status', {
+      const res = await authFetch('/api/reports/status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, step, note: nextNote })
+        body: JSON.stringify({ code, ...changes })
       });
-    } catch {}
+      const data = res.ok ? await res.json() : null;
+      if (!data?.ok || data.report?.code !== code ||
+          Object.keys(changes).some(k => data.report[k] !== changes[k])) {
+        throw new Error('UNCONFIRMED');
+      }
+      setReports(prev => ({ ...prev, [code]: data.report }));
+      if ('note' in changes) alert('Đã lưu phản hồi. Học sinh có thể tra cứu bằng mã SOS.');
+    } catch {
+      alert('Chưa xác nhận được thay đổi. Thầy cô kiểm tra kết nối và thử lại.');
+    } finally {
+      saving.current.delete(code);
+      setPending(prev => ({ ...prev, [code]: false }));
+    }
   };
-
-  const saveNote = async (code) => {
-    const noteText = (noteDrafts[code] || '').trim();
-    const step = reports[code]?.step || 1;
-    setReports((prev) => ({ ...prev, [code]: { ...prev[code], note: noteText } }));
-    try {
-      await authFetch('/api/reports/status', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, step, note: noteText })
-      });
-    } catch {}
-    alert(`Đã lưu phản hồi cho vé ${code}! Học sinh tra cứu sẽ đọc được thông báo này.`);
-  };
+  const saveNote = code => saveReport(code, { note: (noteDrafts[code] || '').trim() });
 
   const deleteTicket = async (code) => {
     if (!window.confirm(`Thầy/cô có chắc chắn muốn xóa hồ sơ ${code} khỏi hệ thống?`)) return;
@@ -257,6 +250,7 @@ export default function AdminPage({ onNavigate }) {
       const res = await authFetch('/api/reports?code=' + encodeURIComponent(code), {
         method: 'DELETE'
       });
+      if (!res.ok) throw new Error('DELETE_FAILED');
       if (res.ok) {
         setReports((prev) => {
           const copy = { ...prev };
@@ -264,7 +258,7 @@ export default function AdminPage({ onNavigate }) {
           return copy;
         });
       }
-    } catch {}
+    } catch { alert('Không thể xác nhận đã xóa hồ sơ.'); }
   };
 
   const exportProgressCsv = () => {
@@ -291,7 +285,7 @@ export default function AdminPage({ onNavigate }) {
         ].join(',') + '\n';
     });
     downloadCsvFile(
-      `PEER_SAFE_Tien_Do_Hoc_Sinh_${new Date().toISOString().slice(0, 10)}.csv`,
+      `Ket_noi_an_toan_so_Tien_Do_Hoc_Sinh_${new Date().toISOString().slice(0, 10)}.csv`,
       csv
     );
   };
@@ -303,7 +297,7 @@ export default function AdminPage({ onNavigate }) {
       return;
     }
     let csv =
-      '\uFEFFMã Ticket,Loại nguy cơ,Nội dung phản ánh,Ngày gửi,Tiến trình SRP-4,Trạng thái,Ghi chú Tổ tư vấn\n';
+      '\uFEFFMã SOS,Loại nguy cơ,Nội dung phản ánh,Ngày gửi,Cấp rủi ro,Tiến trình QT 4-4,Trạng thái,Ghi chú Tổ tư vấn\n';
     keys.forEach((k) => {
       const r = reports[k];
       const cleanDate = String(r.date || '').replace(/[^0-9/:.,\-\s]/g, '');
@@ -313,12 +307,13 @@ export default function AdminPage({ onNavigate }) {
           `"${csvSafe(r.category || '').replace(/"/g, '""')}"`,
           `"${csvSafe(r.content || '').replace(/"/g, '""')}"`,
           excelText(cleanDate),
+          r.riskLevel || 'Chưa phân loại',
           `Bước ${r.step || 1}`,
           `"${(r.status || '').replace(/"/g, '""')}"`,
           `"${csvSafe(r.note || '').replace(/"/g, '""')}"`
         ].join(',') + '\n';
     });
-    downloadCsvFile(`PEER_SAFE_Bao_Cao_SOS_${new Date().toISOString().slice(0, 10)}.csv`, csv);
+    downloadCsvFile(`Ket_noi_an_toan_so_Bao_Cao_SOS_${new Date().toISOString().slice(0, 10)}.csv`, csv);
   };
 
   const sosKeys = Object.keys(reports);
@@ -332,9 +327,9 @@ export default function AdminPage({ onNavigate }) {
   ).length;
 
   const adminTabs = [
-    { id: 1, label: 'Hộp thư SOS & SRP-4', shortLabel: 'SOS', icon: ShieldAlert, urgent: true },
+    { id: 1, label: 'Hộp thư SOS & QT 4-4', shortLabel: 'SOS', icon: ShieldAlert, urgent: true },
     { id: 3, label: 'Học liệu & SAFE AI', shortLabel: 'Học liệu', icon: BookOpen },
-    { id: 4, label: 'Đại sứ SafePeer', shortLabel: 'Đại sứ', icon: Users },
+    { id: 4, label: 'Cộng tác viên An toàn số', shortLabel: 'CTV', icon: Users },
     { id: 5, label: 'Tiến độ & Nhật ký', shortLabel: 'Tiến độ', icon: ClipboardList }
   ];
 
@@ -619,7 +614,7 @@ export default function AdminPage({ onNavigate }) {
                   {sosKeys.length}
                 </div>
                 <div className="text-[11px] text-slate-700">
-                  <strong className="text-sky-800">100%</strong> bảo mật ẩn danh mã Ticket
+                  Mã SOS tách riêng với mã học tập
                 </div>
               </div>
               <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
@@ -652,7 +647,7 @@ export default function AdminPage({ onNavigate }) {
           </section>
 
           {/* ================================================================= */}
-          {/* TAB 1: HỘP THƯ SOS & SRP-4                                        */}
+          {/* TAB 1: HỘP THƯ SOS & QT 4-4                                        */}
           {/* ================================================================= */}
           {activeTab === 1 && (
             <section className="space-y-4 animate-view-in">
@@ -678,8 +673,8 @@ export default function AdminPage({ onNavigate }) {
                     <option value="ALL">Tất cả hồ sơ</option>
                     <option value="STEP1">Bước 1: Đã tiếp nhận</option>
                     <option value="STEP2">Bước 2: Đang đánh giá rủi ro</option>
-                    <option value="STEP3">Bước 3: Đang ổn định cảm xúc</option>
-                    <option value="STEP4">Bước 4: Đã báo cáo chuyển cấp</option>
+                    <option value="STEP3">Bước 3: Lưu chứng cứ và khóa tương tác</option>
+                    <option value="STEP4">Bước 4: Chuyển gửi và theo dõi</option>
                   </select>
                   <button
                     type="button"
@@ -701,8 +696,8 @@ export default function AdminPage({ onNavigate }) {
                     Hộp thư SOS hiện đang trống
                   </div>
                   <p className="text-xs text-slate-700 max-w-md mx-auto leading-relaxed">
-                    Khi học sinh gửi Nút SOS ẩn danh trên Web App, hồ sơ mã hóa kèm mã Ticket sẽ lập
-                    tức hiển thị tại đây để Tổ tư vấn điều phối theo 4 bước SRP-4.
+                    Khi học sinh gửi Nút SOS ẩn danh trên Web App, hồ sơ mã hóa kèm mã SOS sẽ lập
+                    tức hiển thị tại đây để Tổ tư vấn điều phối theo 4 bước QT 4-4.
                   </p>
                 </div>
               ) : (
@@ -723,14 +718,14 @@ export default function AdminPage({ onNavigate }) {
                             {item.category || 'Nguy cơ mạng'}
                           </span>
                           <span className="text-[10.5px] font-mono bg-sky-50 text-slate-800 border border-sky-200 px-2 py-0.5 rounded-lg">
-                            {item.studentCode || 'AN-DANH'}
+                            {'Ẩn danh'}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] text-slate-600 font-medium">{item.date}</span>
                           <button
                             type="button"
-                            onClick={() => deleteTicket(code)}
+                            disabled={pending[code]} onClick={() => deleteTicket(code)}
                             className="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-bold flex items-center gap-1 transition"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -763,19 +758,40 @@ export default function AdminPage({ onNavigate }) {
 
                       <div className="space-y-2">
                         <div className="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">
-                          Cập nhật tiến trình can thiệp SRP-4
+                          <label className="flex flex-wrap items-center gap-2 mb-2">
+                            Cấp rủi ro
+                            <select className="p-2 rounded-xl bg-white border border-sky-300 text-slate-900 normal-case"
+                              disabled={pending[code]} value={item.riskLevel ?? ''}
+                              onChange={e => saveReport(code, { riskLevel: Number(e.target.value) })}>
+                              <option value="" disabled>Chưa phân loại</option>
+                              <option value="1">1 · Nhẹ</option>
+                              <option value="2">2 · Vừa</option>
+                              <option value="3">3 · Nặng</option>
+                              <option value="4">4 · Khẩn cấp</option>
+                            </select>
+                          </label>
+                          <p className="text-xs mb-2 font-medium normal-case tracking-normal" aria-live="polite">
+                            {[
+                              'Đánh giá mức nguy cơ độc lập với bước xử lý. Nguy hiểm tức thời cần chuyển tuyến ngay.',
+                              'Hướng dẫn chặn liên hệ, bảo vệ tài khoản. Sau 21h30 kết nối giáo viên trực nội trú và GVCN.',
+                              'Trấn an, trao đổi kín. Nhờ CTV An toàn số hỗ trợ, sau 21h30 báo giáo viên trực nội trú và GVCN.',
+                              'Báo Ban Giám hiệu, Tổ Tư vấn, phối hợp gia đình. Nếu có đe dọa, tống tiền hoặc ép rời trường, gọi ngay 111 hoặc 113 và báo giáo viên trực.',
+                              'Gọi ngay 111 hoặc 113, báo Ban Giám hiệu, giáo viên trực nội trú và gia đình. Không đợi hoàn thành các bước trên web.'
+                            ][item.riskLevel || 0]}
+                          </p>
+                          Tiến trình hỗ trợ QT 4-4
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-bold">
                           {[
-                            { s: 1, label: '1. Tiếp nhận', activeCls: 'bg-rose-600 text-white border-rose-700 shadow-sm' },
-                            { s: 2, label: '2. Đánh giá rủi ro', activeCls: 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm' },
-                            { s: 3, label: '3. Ổn định cảm xúc', activeCls: 'bg-sky-600 text-white border-sky-700 shadow-sm' },
-                            { s: 4, label: '4. Báo cáo', activeCls: 'bg-emerald-600 text-white border-emerald-700 shadow-sm' }
+                            { s: 1, label: '1. Tiếp nhận, trấn an', activeCls: 'bg-rose-600 text-white border-rose-700 shadow-sm' },
+                            { s: 2, label: '2. Phân loại rủi ro', activeCls: 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm' },
+                            { s: 3, label: '3. Lưu chứng cứ, khóa tương tác', activeCls: 'bg-sky-600 text-white border-sky-700 shadow-sm' },
+                            { s: 4, label: '4. Chuyển gửi, theo dõi', activeCls: 'bg-emerald-600 text-white border-emerald-700 shadow-sm' }
                           ].map((btn) => (
                             <button
                               key={btn.s}
                               type="button"
-                              onClick={() => updateStep(code, btn.s)}
+                              disabled={pending[code]} onClick={() => saveReport(code, { step: btn.s })}
                               className={`p-2.5 rounded-xl border transition ${
                                 step === btn.s
                                   ? btn.activeCls
@@ -799,12 +815,12 @@ export default function AdminPage({ onNavigate }) {
                             onChange={(e) =>
                               setNoteDrafts((prev) => ({ ...prev, [code]: e.target.value }))
                             }
-                            placeholder="Nhập lời dặn an toàn của Tổ tư vấn..."
+                            maxLength={2000} placeholder="Nhập phản hồi cho học sinh..."
                             className="flex-1 px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-300 text-xs text-slate-950 focus:outline-none focus:border-sky-600 focus:bg-white"
                           />
                           <button
                             type="button"
-                            onClick={() => saveNote(code)}
+                            disabled={pending[code]} onClick={() => saveNote(code)}
                             className="px-4 py-2.5 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-bold text-xs rounded-xl shadow-sm shrink-0 transition"
                           >
                             Lưu phản hồi
@@ -853,7 +869,7 @@ export default function AdminPage({ onNavigate }) {
                       'Cẩm nang số "Lá chắn mạng học đường" (8 trang A5 in màu).',
                       'Bộ 15 Thẻ phản xạ vi mô "Phá bẫy thao túng".',
                       'Ngân hàng 15 kịch bản tình huống thực tế (Safe Scenario).',
-                      'Quy trình chuyển gửi an toàn 4 cấp độ SRP-4 & Sổ tay Đại sứ.'
+                      'Quy trình 4 Bước – 4 Tầng Hỗ trợ An toàn và sổ tay CTV.'
                     ].map((item, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -883,7 +899,7 @@ export default function AdminPage({ onNavigate }) {
           )}
 
           {/* ================================================================= */}
-          {/* TAB 4: MẠNG LƯỚI ĐẠI SỨ SAFEPEER                                  */}
+          {/* TAB 4: CỘNG TÁC VIÊN AN TOÀN SỐ                                  */}
           {/* ================================================================= */}
           {activeTab === 4 && (
             <section className="p-5 sm:p-6 rounded-3xl bg-white/95 border border-sky-300 shadow-card space-y-5 animate-view-in">
@@ -894,15 +910,15 @@ export default function AdminPage({ onNavigate }) {
                   </div>
                   <div>
                     <h2 className="font-heading font-extrabold text-slate-950 text-base">
-                      Mạng Lưới Đại Sứ SafePeer Nòng Cốt
+                      Mạng lưới Cộng tác viên An toàn số
                     </h2>
                     <p className="text-xs text-slate-700">
-                      Chốt chặn đồng đẳng phát hiện nguy cơ sớm và sơ cứu cảm xúc tại trường
+                      Phát hiện sớm nguy cơ, lắng nghe và kết nối bạn với thầy cô
                     </p>
                   </div>
                 </div>
                 <span className="text-xs bg-sky-50 text-sky-900 border border-sky-200 px-3 py-1 rounded-full font-bold">
-                  6 Đại sứ nòng cốt
+                  6 CTV nòng cốt
                 </span>
               </div>
 
@@ -927,7 +943,7 @@ export default function AdminPage({ onNavigate }) {
                     <div className="text-xs text-slate-700">{a.role}</div>
                     <div className="inline-flex items-center gap-1.5 text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Đã tập huấn PFA &amp; SRP-4</span>
+                      <span>3 KHÔNG và QT 4-4</span>
                     </div>
                   </div>
                 ))}

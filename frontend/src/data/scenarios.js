@@ -85,7 +85,7 @@ export const SCENARIO_BANK = [
     story:
       'Đối tượng quen qua mạng gây áp lực cảm xúc: "Nếu không ra gặp anh tối nay anh sẽ làm liều hoặc gửi tin nhắn của hai đứa cho bố mẹ em".',
     analysis:
-      'Đây là hành vi thao túng tâm lý (Emotional Blackmail). Tuyệt đối không ra gặp một mình; chia sẻ với Đại sứ lớp hoặc Tổ tư vấn.'
+      'Đây là hành vi thao túng tâm lý (Emotional Blackmail). Tuyệt đối không ra gặp một mình; chia sẻ với Cộng tác viên An toàn số hoặc Tổ tư vấn.'
   },
   {
     id: '09',
@@ -105,7 +105,7 @@ export const SCENARIO_BANK = [
     story:
       'Tài khoản lạ gọi video gợi ý cảnh nhạy cảm trong vài giây để ghi hình khuôn mặt nạn nhân, sau đó cắt ghép và gửi danh sách bạn bè để tống tiền.',
     analysis:
-      'Ngắt kết nối, chặn tài khoản, không thương lượng. Lưu URL tài khoản kẻ xấu để chuyển gửi theo quy trình SRP-4.'
+      'Ngắt kết nối, chặn tài khoản, không thương lượng. Lưu URL tài khoản kẻ xấu để chuyển gửi theo quy trình QT 4-4.'
   },
   {
     id: '11',
@@ -145,7 +145,7 @@ export const SCENARIO_BANK = [
     story:
       'Một nhóm tài khoản ẩn danh đăng ảnh cắt ghép bôi nhọ bạn học cùng lớp nhằm ép nạn nhân nghỉ học hoặc rút lui khỏi tập thể.',
     analysis:
-      'Người chứng kiến tuyệt đối không like, không share; chụp lưu bài đăng và cùng bạn gửi báo cáo SOS qua SRP-4.'
+      'Người chứng kiến tuyệt đối không like, không share; chụp lưu bài đăng và cùng bạn gửi báo cáo SOS qua QT 4-4.'
   },
   {
     id: '15',

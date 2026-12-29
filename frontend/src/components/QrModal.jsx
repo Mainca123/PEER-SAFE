@@ -9,7 +9,7 @@ export default function QrModal({ open, onClose, onNavigateStandee }) {
   const [mode, setMode] = useState('online');
   const [onlineUrl, setOnlineUrl] = useState(() =>
     buildInstallQrUrl(
-      window.location.protocol.startsWith('http') ? window.location.origin : 'https://peer-safe.onrender.com'
+      window.location.protocol.startsWith('http') ? window.location.origin : 'https://ketnoiantoanso.onrender.com'
     )
   );
   const [lanUrl, setLanUrl] = useState('');

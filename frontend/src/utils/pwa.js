@@ -1,8 +1,8 @@
 /**
- * PEER-SAFE PWA Install & Environment Utilities
+ * Kết nối an toàn số PWA Install & Environment Utilities
  */
 
-export const DEFAULT_PUBLIC_ORIGIN = 'https://peer-safe.onrender.com';
+export const DEFAULT_PUBLIC_ORIGIN = 'https://ketnoiantoanso.onrender.com';
 
 export function buildInstallQrUrl(rawBaseUrl) {
   const fallback =

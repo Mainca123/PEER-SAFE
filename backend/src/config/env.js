@@ -91,16 +91,16 @@ const env = {
   adminAccounts: [
     {
       user: (process.env.ADMIN_USER || 'admin').toLowerCase(),
-      pass: process.env.ADMIN_PASS || 'PeerSafe@2026',
+      pass: process.env.ADMIN_PASS,
       role: 'Tổ Tư Vấn Tâm Lý Học Đường'
     },
     {
       user: (process.env.GVCN_USER || 'gvcn').toLowerCase(),
-      pass: process.env.GVCN_PASS || 'TuVan@2026',
+      pass: process.env.GVCN_PASS,
       role: 'Giáo Viên Chủ Nhiệm / BGH'
     }
-  ],
-  ambassadorCodes: (process.env.AMBASSADOR_CODES || 'DAISU2026,SAFEPEER')
+  ].filter((account) => account.pass && account.pass.trim()),
+  ambassadorCodes: (process.env.AMBASSADOR_CODES || '')
     .split(',')
     .map((s) => s.trim().toUpperCase())
     .filter(Boolean),

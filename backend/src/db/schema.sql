@@ -1,4 +1,4 @@
--- PEER-SAFE 2.0 Schema cho MySQL 8 / TiDB Cloud Serverless
+-- Kết nối an toàn số Schema cho MySQL 8 / TiDB Cloud Serverless
 -- Backend sẽ tự động chạy schema này khi khởi động, bạn không cần chạy tay trừ khi muốn kiểm tra.
 
 CREATE DATABASE IF NOT EXISTS `peer_safe`
@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS `sos_reports` (
   `evidence_name_enc` VARCHAR(512),
   `student_code` VARCHAR(32) DEFAULT 'AN-DANH',
   `date_str` VARCHAR(32) NOT NULL,
+  `risk_level` TINYINT NULL,
   `step` TINYINT NOT NULL DEFAULT 1,
   `status` VARCHAR(160) NOT NULL,
   `note_enc` TEXT,

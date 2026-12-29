@@ -1,4 +1,4 @@
-const CACHE_NAME = 'peersafe-react-v5.7';
+const CACHE_NAME = 'ketnoiantoanso-v6.0';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

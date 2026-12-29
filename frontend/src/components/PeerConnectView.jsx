@@ -1,19 +1,16 @@
+import { sendSos } from '../utils/sos';
 import React, { useEffect, useState } from 'react';
 import {
   ShieldAlert,
   CheckCircle2,
   XCircle,
   Lock,
-  Upload,
-  Trash2,
   AlertTriangle
 } from 'lucide-react';
 import {
   SOS_COOLDOWN_MS,
   STORAGE_KEYS,
   apiUrl,
-  logActivity,
-  readJsonStorage,
   triggerHaptic
 } from '../utils/storage';
 
@@ -28,29 +25,30 @@ const SOS_CATEGORIES = [
     value: 'Tống tiền ảnh nhạy cảm (Sextortion)',
     title: 'Tống tiền hình ảnh',
     sub: 'Ép gửi ảnh, dọa tung mạng'
-  }
+  },
+  { value: 'Cần hỗ trợ khác', title: 'Tình huống khác', sub: 'Báo cho mình hoặc giúp bạn' }
 ];
 
 export default function PeerConnectView({ onTicketCreated }) {
   const [category, setCategory] = useState(SOS_CATEGORIES[0].value);
   const [content, setContent] = useState('');
   const [confirmCheck, setConfirmCheck] = useState(false);
-  const [evidenceImage, setEvidenceImage] = useState('');
-  const [evidenceName, setEvidenceName] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [cooldownText, setCooldownText] = useState('');
   const [successTicket, setSuccessTicket] = useState('');
 
   useEffect(() => {
     const checkCooldown = () => {
-      const lastTs = parseInt(localStorage.getItem(STORAGE_KEYS.SOS_TS) || '0', 10);
+      let lastTs = 0;
+      try { lastTs = Number(localStorage.getItem(STORAGE_KEYS.SOS_TS)); } catch { /* Private browsing */ }
       const diff = Date.now() - lastTs;
-      if (lastTs && diff < SOS_COOLDOWN_MS) {
+      if (lastTs && diff >= 0 && diff < SOS_COOLDOWN_MS) {
         const remain = Math.ceil((SOS_COOLDOWN_MS - diff) / 1000);
         const m = Math.floor(remain / 60);
         const s = remain % 60;
         setCooldownText(
-          `⏳ Chế độ chống báo động giả: Thiết bị vừa gửi SOS. Vui lòng đợi ${m} phút ${s} giây nữa.`
+          `⏳ Thiết bị vừa gửi SOS. Vui lòng đợi ${m} phút ${s} giây nữa.`
         );
       } else {
         setCooldownText('');
@@ -61,106 +59,49 @@ export default function PeerConnectView({ onTicketCreated }) {
     return () => clearInterval(timer);
   }, [successTicket]);
 
-  const handleImageSelect = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      alert('Vui lòng chỉ chọn tệp hình ảnh (PNG, JPG, WebP).');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 720;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        setEvidenceImage(canvas.toDataURL('image/jpeg', 0.72));
-        setEvidenceName(file.name);
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting || cooldownText || !confirmCheck) return;
+    if (content.trim().length < 5) {
+      setSubmitError('Em hãy mô tả tình huống bằng ít nhất 5 ký tự.');
+      return;
+    }
     triggerHaptic();
-    if (cooldownText) return;
-    if (!content.trim() || !confirmCheck) return;
-
     setSubmitting(true);
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    const dateStr = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(
-      now.getHours()
-    )}:${pad(now.getMinutes())}`;
-
-    const rb = new Uint8Array(5);
-    window.crypto.getRandomValues(rb);
-    let ticketCode =
-      'PS-2026-' +
-      Array.from(rb, (x) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
-
-    const payload = {
-      code: ticketCode,
-      category,
-      content: content.trim(),
-      evidenceImage,
-      evidenceName,
-      studentCode: localStorage.getItem(STORAGE_KEYS.CODE) || 'AN-DANH',
-      date: dateStr,
-      step: 1,
-      status: 'Đã tiếp nhận',
-      note: 'Tổ tư vấn đã nhận được thông báo ẩn danh của em. Hãy giữ bình tĩnh, không chuyển tiền và không làm theo lời kẻ xấu nhé!'
-    };
-
+    setSubmitError('');
+    let code;
     try {
-      const res = await fetch(apiUrl('/api/reports'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.code) ticketCode = data.code;
-      }
-    } catch {}
-
-    const reports = readJsonStorage(STORAGE_KEYS.REPORTS, {});
-    reports[ticketCode] = { ...payload, code: ticketCode };
-    localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
-    localStorage.setItem(STORAGE_KEYS.SOS_TS, String(Date.now()));
-    logActivity('SOS_SENT', `Gửi cảnh báo SOS ẩn danh (${category})`);
-
-    setSubmitting(false);
+      code = await sendSos(apiUrl('/api/reports'), { category, content });
+    } catch (err) {
+      setSubmitError(err.message === 'LIMIT'
+        ? 'Tạm thời chưa thể gửi thêm. Hãy báo trực tiếp cho thầy cô nếu cần hỗ trợ ngay.'
+        : 'Chưa nhận được xác nhận từ máy chủ. Nội dung vẫn còn trong ô nhập. Em hãy kiểm tra mạng và thử lại hoặc báo trực tiếp cho thầy cô.');
+      return;
+    } finally {
+      setSubmitting(false);
+    }
+    try { localStorage.setItem(STORAGE_KEYS.SOS_TS, String(Date.now())); } catch { /* Server rate limit still applies. */ }
     setContent('');
     setConfirmCheck(false);
-    setEvidenceImage('');
-    setEvidenceName('');
-    setSuccessTicket(ticketCode);
-    onTicketCreated?.(ticketCode);
+    setSuccessTicket(code);
+    onTicketCreated?.(code);
   };
 
   return (
     <div className="space-y-5 animate-view-in">
       <div className="grid lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Guidelines & SRP-4 (NO locked Ambassador Tier 2 card) */}
+        {/* Left: Hướng dẫn QT 4-4 */}
         <div className="lg:col-span-5 space-y-4">
           <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs space-y-2">
             <h3 className="font-heading font-extrabold text-emerald-900 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-              <span>ĐIỀU NÊN LÀM KHI BẠN BÈ GẶP NGUY HIỂM</span>
+              <span>ĐỒNG HÀNH CÙNG BẠN • 3 KHÔNG</span>
             </h3>
             <ul className="space-y-1.5 text-slate-800 list-disc list-inside leading-relaxed">
               <li>Lắng nghe kiên nhẫn, không phán xét, không đổ lỗi cho bạn.</li>
               <li>Khuyên bạn: Không chuyển tiền, không gửi thêm ảnh, không đi gặp đối tượng.</li>
               <li>Chụp lưu lại bằng chứng tin nhắn một cách kín đáo.</li>
-              <li>Hướng dẫn bạn gửi báo cáo ẩn danh hoặc kết nối Tổ tư vấn học đường.</li>
+              <li>Không để bạn đơn độc. Cùng bạn gặp Cộng tác viên An toàn số hoặc thầy cô.</li>
             </ul>
           </div>
 
@@ -178,31 +119,33 @@ export default function PeerConnectView({ onTicketCreated }) {
 
           <div className="p-5 rounded-2xl bg-white/95 border border-sky-300 shadow-card space-y-3 text-xs">
             <div className="font-heading font-extrabold text-sky-900 uppercase text-[11px] tracking-wider">
-              QUY TRÌNH SRP-4 (4 BƯỚC CHUYỂN GỬI AN TOÀN)
+              QT 4-4 • 4 BƯỚC – 4 TẦNG HỖ TRỢ AN TOÀN
             </div>
             <div className="grid grid-cols-2 gap-2.5 text-[11px] text-slate-800">
               <div className="p-3 rounded-xl bg-sky-50 border border-sky-200">
-                <strong className="text-teal-800 block mb-0.5">1. Tiếp nhận:</strong>
-                Nhận diện sớm dấu hiệu bất thường.
+                <strong className="text-teal-800 block mb-0.5">1. Tiếp nhận và trấn an</strong>
+                Lắng nghe, giúp bạn bình tĩnh.
               </div>
               <div className="p-3 rounded-xl bg-sky-50 border border-sky-200">
-                <strong className="text-sky-800 block mb-0.5">2. Đánh giá rủi ro:</strong>
-                Rà soát nguy cơ &amp; lưu bằng chứng số.
+                <strong className="text-sky-800 block mb-0.5">2. Phân loại rủi ro</strong>
+                Nhẹ, vừa, nặng hoặc khẩn cấp.
               </div>
               <div className="p-3 rounded-xl bg-sky-50 border border-sky-200">
-                <strong className="text-purple-800 block mb-0.5">3. Ổn định cảm xúc:</strong>
-                Lắng nghe đồng cảm, không đổ lỗi.
+                <strong className="text-purple-800 block mb-0.5">3. Lưu chứng cứ</strong>
+                Lưu tin nhắn, khóa tương tác.
               </div>
               <div className="p-3 rounded-xl bg-sky-50 border border-sky-200">
-                <strong className="text-emerald-800 block mb-0.5">4. Chuyển cấp:</strong>
-                Kết nối Tổ tư vấn / BGH / Công an.
+                <strong className="text-emerald-800 block mb-0.5">4. Chuyển gửi</strong>
+                Kết nối hỗ trợ và theo dõi sau can thiệp.
               </div>
             </div>
+            <p className="leading-relaxed">Bốn tầng hỗ trợ gồm bạn cùng phòng, Cộng tác viên An toàn số, thầy cô và Tổ Tư vấn, sau cùng là Ban Giám hiệu, gia đình và cơ quan chức năng.</p>
+            <p>Không có mạng, em có thể dùng hòm thư tại ký túc xá hoặc Phòng Tư vấn nếu việc không khẩn cấp.</p>
           </div>
         </div>
 
         {/* Right: SOS Form */}
-        <div className="lg:col-span-7 p-5 sm:p-7 rounded-3xl bg-white/95 border-2 border-rose-300 shadow-soft space-y-5">
+        <div className="order-first lg:order-none lg:col-span-7 p-5 sm:p-7 rounded-3xl bg-white/95 border-2 border-rose-300 shadow-soft space-y-5">
           <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-sky-200">
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">
@@ -219,14 +162,18 @@ export default function PeerConnectView({ onTicketCreated }) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+            <div className="text-xs leading-relaxed space-y-1">
+              <p className="font-bold text-rose-800">Nếu đang gặp nguy hiểm, bị tống tiền hoặc bị ép rời trường, hãy gọi <a href="tel:111">111</a> hoặc <a href="tel:113">113</a> ngay và báo giáo viên trực nội trú, Ban Giám hiệu. Đừng chờ phản hồi trên web.</p>
+              <p>Trong giờ hành chính, GVCN và Tổ Tư vấn dự kiến phản hồi trong 5–15 phút. Sau 21h30, với cấp 1–2, nhờ Cộng tác viên An toàn số hoặc trưởng phòng ký túc xá liên hệ giáo viên trực và GVCN.</p>
+            </div>
             <div>
               <label className="block font-bold text-slate-900 mb-2">Loại nguy cơ phát hiện:</label>
-              <div className="grid sm:grid-cols-3 gap-2.5">
+              <div className="grid sm:grid-cols-2 gap-2.5">
                 {SOS_CATEGORIES.map((cat) => {
                   const active = category === cat.value;
                   return (
                     <button
-                      key={cat.value}
+                      key={cat.value} disabled={submitting}
                       type="button"
                       onClick={() => {
                         triggerHaptic();
@@ -250,7 +197,7 @@ export default function PeerConnectView({ onTicketCreated }) {
               <label className="block font-bold text-slate-900 mb-1.5">
                 Mô tả sự việc (Em hoặc bạn bè đang gặp phải):
               </label>
-              <textarea
+              <textarea maxLength={4000} disabled={submitting}
                 rows={4}
                 required
                 value={content}
@@ -260,48 +207,10 @@ export default function PeerConnectView({ onTicketCreated }) {
               />
             </div>
 
-            <div>
-              <label className="block font-bold text-slate-900 mb-1.5">
-                Đính kèm ảnh chụp màn hình tin nhắn của đối tượng (Tùy chọn — KHÔNG đính kèm ảnh
-                riêng tư/nhạy cảm):
-              </label>
-              <label className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-dashed border-sky-400 text-sky-900 font-bold cursor-pointer transition">
-                <Upload className="w-4 h-4" />
-                <span>{evidenceName ? `Đã chọn: ${evidenceName}` : 'Chọn ảnh bằng chứng (PNG/JPG)'}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageSelect}
-                  className="hidden"
-                />
-              </label>
-
-              {evidenceImage && (
-                <div className="mt-2.5 p-2.5 rounded-2xl bg-sky-50 border border-sky-300 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <img
-                      src={evidenceImage}
-                      alt="Ảnh bằng chứng"
-                      className="w-12 h-12 rounded-xl object-cover border border-sky-300 shrink-0"
-                    />
-                    <div className="text-[11px] font-semibold text-sky-900 truncate">
-                      {evidenceName}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEvidenceImage('');
-                      setEvidenceName('');
-                    }}
-                    className="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[11px] flex items-center gap-1 shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Xóa</span>
-                  </button>
-                </div>
-              )}
-            </div>
+            <p className="text-[11px] leading-relaxed text-slate-700">
+              Em có thể chép lại lời đe dọa làm bằng chứng. Không ghi tên thật, mã học tập,
+              số điện thoại hoặc thông tin riêng tư. Không gửi ảnh nhạy cảm.
+            </p>
 
             <label className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-[11px] text-slate-800 cursor-pointer">
               <input
@@ -312,11 +221,12 @@ export default function PeerConnectView({ onTicketCreated }) {
                 className="mt-0.5 accent-rose-600"
               />
               <span className="leading-relaxed">
-                <strong>Xác nhận bước 2 (Chống báo động giả):</strong> Em xác nhận tình huống này
+                <strong>Xác nhận gửi SOS:</strong> Em xác nhận tình huống này
                 cần tư vấn/hỗ trợ thực sự (mỗi thiết bị giới hạn 01 cảnh báo / 5 phút).
               </span>
             </label>
 
+            {submitError && <p role="alert" className="text-xs font-bold text-rose-800">{submitError}</p>}
             {cooldownText && (
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-400 text-[11px] text-amber-950 font-semibold flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -334,7 +244,7 @@ export default function PeerConnectView({ onTicketCreated }) {
             </button>
 
             <p className="text-[11px] text-slate-600 text-center">
-              🔒 Hệ thống tự động cấp <strong>Mã Ticket ID bí mật</strong> để em tra cứu phản hồi
+              🔒 Hệ thống tự động cấp <strong>mã tra cứu bí mật</strong> để em tra cứu phản hồi
               của thầy cô mà không cần cung cấp tên thật.
             </p>
           </form>
@@ -345,7 +255,6 @@ export default function PeerConnectView({ onTicketCreated }) {
       {successTicket && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setSuccessTicket('')}
         >
           <div
             className="bg-white border border-sky-300 rounded-3xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl animate-view-in"
@@ -358,8 +267,7 @@ export default function PeerConnectView({ onTicketCreated }) {
               Gửi Báo Cáo SOS Thành Công!
             </h3>
             <p className="text-xs text-slate-700 leading-relaxed">
-              Thông tin đã được mã hóa bảo mật gửi đến Tổ tư vấn học đường. Hãy lưu lại mã Ticket
-              ID này để kiểm tra tiến trình phản hồi:
+              Hệ thống đã nhận phiếu. Em hãy giữ kín mã này để tra cứu phản hồi của thầy cô trong mục Tiến trình.
             </p>
             <div className="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-400 text-sky-900 font-mono text-lg font-black tracking-wider select-all">
               {successTicket}

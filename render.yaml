@@ -30,13 +30,13 @@ services:
       - key: ADMIN_USER
         value: admin
       - key: ADMIN_PASS
-        value: PeerSafe@2026
+        sync: false
       - key: GVCN_USER
         value: gvcn
       - key: GVCN_PASS
-        value: TuVan@2026
+        sync: false
       - key: AMBASSADOR_CODES
-        value: DAISU2026,SAFEPEER
+        sync: false
       - key: JWT_EXPIRY_DAYS
         value: "7"
       - key: JWT_SECRET

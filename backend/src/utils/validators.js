@@ -2,27 +2,21 @@
 
 const crypto = require('crypto');
 
-const SRP4_STATUS_MAP = {
-  1: 'Bước 1: Đã tiếp nhận (Sàng lọc)',
-  2: 'Bước 2: Đang đánh giá rủi ro & lưu chứng cứ',
-  3: 'Bước 3: Đang ổn định cảm xúc, hỗ trợ em',
-  4: 'Bước 4: Đã báo cáo chuyển cấp & đồng hành bảo vệ'
+const QT44_STATUS_MAP = {
+  1: 'Bước 1: Tiếp nhận và trấn an',
+  2: 'Bước 2: Phân loại rủi ro',
+  3: 'Bước 3: Lưu chứng cứ và khóa tương tác',
+  4: 'Bước 4: Chuyển gửi và theo dõi sau can thiệp'
 };
 
 function generateTicketCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const rb = crypto.randomBytes(6);
+  const rb = crypto.randomBytes(12);
   let suffix = '';
   for (let i = 0; i < rb.length; i++) {
     suffix += chars[rb[i] % chars.length];
   }
-  return `PS-2026-${suffix}`;
-}
-
-function isValidEvidenceDataUri(val) {
-  if (!val) return true;
-  if (typeof val !== 'string' || val.length > 3.5 * 1024 * 1024) return false;
-  return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(val);
+  return `SOS-${suffix}`;
 }
 
 function formatDateVn() {
@@ -37,6 +31,7 @@ function formatTimeVn() {
 }
 
 function sanitizeStudentCode(code) {
+  if (/^(SOS-|PS-20[0-9]{2}-)/i.test(String(code || '').trim())) return '';
   return String(code || '')
     .trim()
     .toUpperCase()
@@ -45,9 +40,8 @@ function sanitizeStudentCode(code) {
 }
 
 module.exports = {
-  SRP4_STATUS_MAP,
+  QT44_STATUS_MAP,
   generateTicketCode,
-  isValidEvidenceDataUri,
   formatDateVn,
   formatTimeVn,
   sanitizeStudentCode

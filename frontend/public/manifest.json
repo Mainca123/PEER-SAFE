@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Kết nối an toàn số – Nền Tảng An Toàn Số Học Đường",
   "short_name": "Kết nối an toàn số",
-  "description": "Nền tảng can thiệp đồng đẳng đa tầng Kết nối an toàn số giúp học sinh THPT nhận diện bẫy thao túng, phòng ngừa bắt cóc trực tuyến và gửi SOS ẩn danh 2 chiều.",
+  "description": "Kết nối an toàn số hỗ trợ học sinh khối 10 Trường PTDT Nội trú THCS và THPT Bắc Hà nhận diện cạm bẫy mạng, rèn kỹ năng tự bảo vệ và gửi SOS ẩn danh hai chiều.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

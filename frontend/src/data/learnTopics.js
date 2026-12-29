@@ -308,10 +308,10 @@ export const LEARN_TOPICS = [
         feedback: '❌ Việc này đưa Lan ra khỏi nhà và có thể khiến cả bạn gặp nguy hiểm.'
       }
     ],
-    revealTitle: '⚡ Quy trình SRP-4',
+    revealTitle: '⚡ Quy trình QT 4-4',
     revealLines: [
-      '1. Sàng lọc: có ai sắp bị hại không? Nếu có, gọi người lớn và 113 ngay.',
-      '2. Rà soát: lưu tin nhắn, ID, số điện thoại • 3. Phối hợp: gia đình, nhà trường, công an • 4. Đồng hành: tiếp tục hỗ trợ bạn.',
+      '1. Tiếp nhận và trấn an. Khi có nguy hiểm, báo người lớn và gọi 113 ngay.',
+      '2. Phân loại rủi ro theo 4 cấp • 3. Lưu chứng cứ và khóa tương tác • 4. Chuyển gửi hỗ trợ và tiếp tục theo dõi.',
       'Trẻ em dưới 16 tuổi có thể được hỗ trợ qua Tổng đài 111. SOS ẩn danh dùng cho việc chưa khẩn cấp hoặc báo bổ sung.'
     ]
   }

@@ -68,12 +68,13 @@ export async function syncProgressToServer(overrideCode, overrideLearn, override
   const badges = computeBadges(learn, scores);
 
   try {
-    await fetch(apiUrl('/api/progress'), {
+    const response = await fetch(apiUrl('/api/progress'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studentCode, modulesDone: learn, gameScore, badges })
     });
-  } catch {}
+    return response.ok && (await response.json())?.ok === true;
+  } catch { return false; }
 }
 
 export const safeDataImage = (v) =>

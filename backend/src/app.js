@@ -97,7 +97,7 @@ function createApp() {
   } else {
     app.get('/', (req, res) => {
       res.json({
-        service: 'PEER-SAFE 2.0 Backend API',
+        service: 'Kết nối an toàn số Backend API',
         status: 'running',
         health: '/api/health'
       });

@@ -24,7 +24,7 @@ async function health(req, res, next) {
     const reportsCount = await store.countReports();
     return res.json({
       status: 'ok',
-      service: 'PEER-SAFE 2.0 API',
+      service: 'Kết nối an toàn số API',
       database: store.type,
       encryption: 'AES-256-GCM',
       reportsCount,

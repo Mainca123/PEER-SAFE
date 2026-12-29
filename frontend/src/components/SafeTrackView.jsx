@@ -1,12 +1,10 @@
+import { lookupSos } from '../utils/sos';
 import React, { useState } from 'react';
 import { UserCheck, Dices, Search } from 'lucide-react';
 import {
-  STORAGE_KEYS,
   apiUrl,
   computeBadges,
   computeTotalScore,
-  readJsonStorage,
-  safeDataImage,
   triggerHaptic
 } from '../utils/storage';
 
@@ -28,26 +26,30 @@ export default function SafeTrackView({
   const totalScore = computeTotalScore(gameScores);
   const badges = computeBadges(learnDone, gameScores);
 
-  const handleSaveCode = () => {
+  const handleSaveCode = async () => {
     triggerHaptic();
-    const cleaned = codeInput.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    const cleaned = codeInput.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+    if (/^(SOS-|PS-20[0-9]{2}-)/.test(cleaned)) {
+      setSaveMsg('Hãy nhập mã SOS ở ô tra cứu riêng bên dưới.');
+      return;
+    }
     if (!cleaned) {
       setSaveMsg('Vui lòng nhập mã học sinh ẩn danh (VD: HS-0001) hoặc bấm Ngẫu nhiên.');
       return;
     }
     setCodeInput(cleaned);
-    onSaveStudentCode(cleaned);
-    setSaveMsg(`✓ Đã lưu & đồng bộ mã ẩn danh ${cleaned}!`);
+    const synced = await onSaveStudentCode(cleaned);
+    setSaveMsg(synced ? 'Đã lưu và đồng bộ mã học tập.' : 'Đã lưu trên máy. Chưa đồng bộ được với máy chủ.');
     setTimeout(() => setSaveMsg(''), 3000);
   };
 
-  const handleRandomCode = () => {
+  const handleRandomCode = async () => {
     triggerHaptic();
     const randNum = Math.floor(1000 + Math.random() * 9000);
     const code = `HS-${randNum}`;
     setCodeInput(code);
-    onSaveStudentCode(code);
-    setSaveMsg(`✓ Đã tạo & đồng bộ mã ẩn danh ${code}!`);
+    const synced = await onSaveStudentCode(code);
+    setSaveMsg(synced ? 'Đã lưu và đồng bộ mã học tập.' : 'Đã lưu trên máy. Chưa đồng bộ được với máy chủ.');
     setTimeout(() => setSaveMsg(''), 3000);
   };
 
@@ -60,21 +62,14 @@ export default function SafeTrackView({
     setTicketError('');
     setTicketResult(null);
 
-    const localReports = readJsonStorage(STORAGE_KEYS.REPORTS, {});
-    let rep = localReports[code] || null;
     try {
-      const res = await fetch(apiUrl('/api/reports?code=' + encodeURIComponent(code)));
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.code) rep = data;
-      }
-    } catch {}
-
-    setSearching(false);
-    if (!rep) {
-      setTicketError('Không tìm thấy mã Ticket này trên hệ thống. Em kiểm tra lại mã nhé!');
-    } else {
-      setTicketResult(rep);
+      const report = await lookupSos(apiUrl('/api/reports/lookup'), code);
+      if (report) setTicketResult(report);
+      else setTicketError('Không tìm thấy phiếu SOS. Em kiểm tra lại mã hoặc báo trực tiếp cho thầy cô.');
+    } catch {
+      setTicketError('Chưa kết nối được với máy chủ để tra cứu. Em hãy thử lại.');
+    } finally {
+      setSearching(false);
     }
   };
 
@@ -86,7 +81,7 @@ export default function SafeTrackView({
           <div className="flex items-center justify-between pb-3 border-b border-sky-200">
             <h2 className="font-heading font-extrabold text-slate-950 text-sm flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-emerald-700" />
-              <span>Mã Nghiên Cứu Học Sinh (Research ID)</span>
+              <span>Mã học tập ẩn danh</span>
             </h2>
             <span className="text-[10px] bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold">
               Ẩn danh tính
@@ -160,7 +155,7 @@ export default function SafeTrackView({
           <div className="flex items-center justify-between pb-3 border-b border-sky-200">
             <h2 className="font-heading font-extrabold text-slate-950 text-sm flex items-center gap-2">
               <Search className="w-4 h-4 text-sky-700" />
-              <span>Tra Cứu Vé SOS Bằng Ticket ID</span>
+              <span>Tra cứu phản hồi SOS</span>
             </h2>
             <span className="text-[10px] text-slate-600 font-semibold">Không cần đăng nhập</span>
           </div>
@@ -168,9 +163,9 @@ export default function SafeTrackView({
           <form onSubmit={handleTrackSos} className="flex gap-2">
             <input
               type="text"
-              value={ticketInput}
-              onChange={(e) => setTicketInput(e.target.value)}
-              placeholder="Nhập mã Ticket (VD: PS-2026-XXXXX)..."
+              value={ticketInput} disabled={searching}
+              onChange={(e) => { setTicketInput(e.target.value); setTicketResult(null); setTicketError(''); }}
+              placeholder="Nhập mã tra cứu SOS…"
               className="flex-1 px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-300 text-xs text-slate-950 uppercase placeholder-slate-500 focus:outline-none focus:border-sky-600 focus:bg-white"
             />
             <button
@@ -193,25 +188,14 @@ export default function SafeTrackView({
               <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-sky-200">
                 <span className="font-mono font-black text-sky-900">{ticketResult.code}</span>
                 <span className="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-[10px]">
-                  Bước {ticketResult.step || 1}: {ticketResult.status || 'Đã tiếp nhận'}
+                  {ticketResult.status || 'Đã tiếp nhận'}
                 </span>
               </div>
               <div className="text-slate-900 leading-relaxed">
                 <strong>Phản hồi Tổ tư vấn:</strong>{' '}
                 {ticketResult.note || 'Hồ sơ đang được tiếp nhận xử lý an toàn.'}
               </div>
-              {safeDataImage(ticketResult.evidenceImage) && (
-                <div className="pt-2 border-t border-sky-200 space-y-1.5">
-                  <div className="text-[10px] font-bold text-slate-700">
-                    Ảnh chụp màn hình đã đính kèm:
-                  </div>
-                  <img
-                    src={safeDataImage(ticketResult.evidenceImage)}
-                    alt="Bằng chứng đính kèm"
-                    className="max-h-40 rounded-xl border border-sky-300"
-                  />
-                </div>
-              )}
+              {ticketResult.riskLevel && <p>Mức rủi ro được đánh giá: cấp {ticketResult.riskLevel}/4</p>}
             </div>
           )}
         </div>

@@ -8,7 +8,7 @@ async function verify(req, res, next) {
     if (!handbook) {
       return res.status(403).json({
         ok: false,
-        error: 'Mã Đại sứ chưa đúng. Em hãy hỏi Tổ tư vấn để nhận mã.'
+        error: 'Mã CTV chưa đúng. Em hãy hỏi Tổ tư vấn để nhận mã.'
       });
     }
     return res.json({ ok: true, handbook });

@@ -1,9 +1,9 @@
 /**
- * PEER-SAFE 2.0 Frontend Runtime Configuration
+ * Kết nối an toàn số Frontend Runtime Configuration
  *
  * - Khi triển khai tách riêng Frontend (Vercel / Netlify / Cloudflare Pages) và Backend (Render / Railway):
  *   Thay giá trị PEERSAFE_API_BASE bên dưới bằng URL Backend của bạn, ví dụ:
- *   window.PEERSAFE_API_BASE = 'https://peer-safe-api.onrender.com';
+ *   window.PEERSAFE_API_BASE = 'https://ketnoiantoanso.onrender.com';
  *
  * - Khi chạy cùng một máy chủ (Backend phục vụ luôn Frontend hoặc qua reverse proxy):
  *   Để rỗng '' (mặc định).

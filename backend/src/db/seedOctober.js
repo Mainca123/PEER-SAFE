@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Seed 30 học sinh lớp 10A tham gia thực nghiệm mô hình PEER-SAFE
+ * Seed 30 học sinh lớp 10A mô phỏng để thử chức năng, không dùng làm minh chứng
  * (hoàn thành 6/6 bài học Safe Learn & thử thách số Digital Challenge)
  * trong khoảng thời gian 14h00 – 16h00 ngày 13/10/2026.
  */

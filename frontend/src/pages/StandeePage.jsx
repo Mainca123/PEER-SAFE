@@ -128,7 +128,7 @@ export default function StandeePage({ onNavigate }) {
           <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
             <div className="font-extrabold text-rose-800 mb-1">2. SOS Ẩn Danh 2 Chiều</div>
             <div className="text-slate-800">
-              Gửi báo cáo không cần tên thật, mã hóa AES-256-GCM, theo dõi bằng Ticket ID.
+              Gửi báo cáo không cần tên thật, mã hóa AES-256-GCM, tra cứu bằng mã SOS riêng.
             </div>
           </div>
           <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">

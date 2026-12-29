@@ -19,6 +19,11 @@ export const AI_QUICK_PROMPTS = [
 
 export const AI_KNOWLEDGE_RULES = [
   {
+    keys: ['111', '113', 'khẩn cấp', 'nguy hiểm'],
+    reply:
+      'Khi gặp tình huống khẩn cấp đe dọa tính mạng, bị ép di chuyển hoặc tống tiền ngay lúc này: hãy báo ngay cho cha mẹ/thầy cô ở gần nhất và gọi Tổng đài Quốc gia Bảo vệ Trẻ em 111 (miễn phí 24/7) hoặc Cảnh sát 113.'
+  },
+  {
     keys: [
       'tống tiền',
       'tung ảnh',
@@ -30,7 +35,12 @@ export const AI_KNOWLEDGE_RULES = [
       'đe dọa'
     ],
     reply:
-      'Nếu bị đe dọa tung/tống tiền ảnh hoặc clip: (1) Tuyệt đối KHÔNG chuyển tiền; (2) Không gửi thêm bất kỳ ảnh nào; (3) Chụp lại màn hình toàn bộ tin nhắn và ID đối tượng; (4) Ngắt kết nối và gửi ngay báo cáo SOS ẩn danh tại mục Kết nối hỗ trợ hoặc báo GVCN/Tổ tư vấn. Em hoàn toàn không có lỗi khi bị đe dọa!'
+      'Nếu bị tống tiền, báo ngay giáo viên trực, Ban Giám hiệu và gọi 111 hoặc 113. (1) Tuyệt đối KHÔNG chuyển tiền; (2) Không gửi thêm bất kỳ ảnh nào; (3) Chụp lại màn hình toàn bộ tin nhắn và ID đối tượng; (4) Ngắt kết nối và báo GVCN hoặc Tổ Tư vấn. Em hoàn toàn không có lỗi khi bị đe dọa!'
+  },
+  {
+    keys: ['ctv an toàn số', 'cộng tác viên an toàn số', 'bạn thân', 'bạn bè', '21h30', 'ký túc xá'],
+    reply:
+      '06 Cộng tác viên An toàn số cùng bạn thực hành 3 KHÔNG: không phán xét hay trách móc, không lan truyền, không để bạn đơn độc. Sau 21h30 tại ký túc xá, hãy liên hệ giáo viên trực nội trú và GVCN.'
   },
   {
     keys: ['mẫu ảnh', 'việc nhẹ', 'lương cao', 'ctv', 'cộng tác viên', 'kiếm tiền', 'giữ bí mật'],
@@ -40,7 +50,7 @@ export const AI_KNOWLEDGE_RULES = [
   {
     keys: ['sos', 'báo cáo', 'ẩn danh', 'ticket', 'tổ tư vấn'],
     reply:
-      'Để gửi SOS ẩn danh 2 chiều: Em mở mục KẾT NỐI SOS, chọn loại nguy cơ, mô tả ngắn gọn (có thể đính kèm ảnh chụp màn hình tin nhắn kẻ xấu), tích xác nhận bước 2 và bấm Gửi. Hệ thống mã hóa AES-256-GCM và cấp mã Ticket ID (PS-2026-XXXXX) để em theo dõi phản hồi mà không cần ghi tên thật.'
+      'Vào Kết nối hỗ trợ, chọn loại nguy cơ, mô tả sự việc bằng văn bản và bấm gửi. Không ghi tên, mã học tập hoặc thông tin riêng tư. Khi hệ thống xác nhận, giữ kín mã SOS để đọc phản hồi trong mục Tiến trình.'
   },
   {
     keys: ['bắt cóc', 'tự cô lập', 'nhà nghỉ', 'khách sạn', 'tắt định vị', 'sim mới'],
@@ -50,7 +60,7 @@ export const AI_KNOWLEDGE_RULES = [
   {
     keys: ['sợ trả thù', 'lộ danh tính', 'sợ mắng', 'sợ bố mẹ', 'tịch thu'],
     reply:
-      'SAFE AI hiểu nỗi lo này. Kênh SOS của Kết nối an toàn số hoạt động ẩn danh hoàn toàn qua mã Ticket ID, không lưu tên thật. Thầy cô Tổ tư vấn sẽ can thiệp kín đáo theo quy trình SRP-4 để bảo vệ em chứ không trách mắng.'
+      'Em không cần đăng nhập hay khai tên thật khi gửi SOS. GVCN và Tổ Tư vấn sẽ trao đổi kín đáo với em qua mã tra cứu riêng.'
   },
   {
     keys: ['công an', 'lệnh bắt', 'rửa tiền', 'chuyên án', 'viện kiểm sát'],
@@ -68,20 +78,11 @@ export const AI_KNOWLEDGE_RULES = [
       '10 Cờ đỏ thao túng cần nhớ: đòi giữ bí mật, hứa việc nhẹ lương cao/quà game, rủ sang Telegram/kênh kín, xin OTP/CCCD/ảnh nhạy cảm, giả danh công an đe dọa, hối thúc gấp, đổ lỗi nạn nhân, cô lập khỏi gia đình và rủ gặp riêng.'
   },
   {
-    keys: ['srp', 'quy trình', '4 bước'],
+    keys: ['qt 4-4', 'quy trình', '4 bước', '4 tầng'],
     reply:
-      'Quy trình chuyển gửi an toàn đa tầng SRP-4 gồm 4 bước: (1) Tiếp nhận (Sàng lọc nguy cơ) → (2) Đánh giá rủi ro & lưu bằng chứng số → (3) Ổn định cảm xúc, lắng nghe không đổ lỗi → (4) Báo cáo chuyển cấp (Tổ tư vấn – BGH – Công an) & đồng hành bảo vệ.'
+      'QT 4-4 gồm tiếp nhận và trấn an, phân loại rủi ro, lưu chứng cứ và khóa tương tác, chuyển gửi hỗ trợ và theo dõi. Bốn tầng gồm bạn cùng phòng, CTV An toàn số, thầy cô và Tổ Tư vấn, Ban Giám hiệu cùng gia đình và cơ quan chức năng.'
   },
-  {
-    keys: ['đại sứ', 'safepeer', 'bạn thân', 'bạn bè'],
-    reply:
-      'Mạng lưới Đại sứ SafePeer tại trường đóng vai trò lắng nghe không phán xét, sơ cứu cảm xúc 5 bước (PFA) và cùng bạn kích hoạt SOS ẩn danh về Tổ tư vấn.'
-  },
-  {
-    keys: ['111', '113', 'khẩn cấp', 'nguy hiểm'],
-    reply:
-      'Khi gặp tình huống khẩn cấp đe dọa tính mạng, bị ép di chuyển hoặc tống tiền ngay lúc này: hãy báo ngay cho cha mẹ/thầy cô ở gần nhất và gọi Tổng đài Quốc gia Bảo vệ Trẻ em 111 (miễn phí 24/7) hoặc Cảnh sát 113.'
-  }
+
 ];
 
 export const AI_DEFAULT_REPLY =

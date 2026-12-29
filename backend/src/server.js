@@ -24,7 +24,7 @@ async function start() {
   const server = app.listen(env.port, env.host, () => {
     const lanIp = getLanIp();
     console.log('==============================================================');
-    console.log('🛡️  PEER-SAFE 2.0 BACKEND API (Express + Modular Architecture)');
+    console.log('🛡️  Kết nối an toàn số BACKEND API (Express + Modular Architecture)');
     console.log(`🌐  Local:       http://localhost:${env.port}/`);
     console.log(`🏫  WiFi LAN:    http://${lanIp}:${env.port}/`);
     console.log(`🔑  Quản trị:    http://localhost:${env.port}/admin`);

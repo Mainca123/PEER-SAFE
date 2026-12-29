@@ -3,6 +3,16 @@
 const reportService = require('../services/reportService');
 const { requireAdminAuth } = require('../middleware/auth');
 
+async function lookupReport(req, res, next) {
+  try {
+    const code = String(req.body?.code || '').trim();
+    const report = code && await reportService.trackReportByCode(code);
+    return res.json(report ? { found: true, report } : { found: false });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 async function getReports(req, res, next) {
   try {
     const queryCode = (req.query.code || '').trim();
@@ -55,6 +65,7 @@ async function deleteReport(req, res, next) {
 }
 
 module.exports = {
+  lookupReport,
   getReports,
   createReport,
   updateStatus,
